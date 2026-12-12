@@ -4,67 +4,109 @@
 <meta charset="utf-8">
 <title>شبیه‌ساز باد و دمای پلان</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600&family=Cormorant+Garamond:wght@500;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f3f1ec;--panel:#fff;--ink:#1d2430;--mute:#667085;--line:#d9d6cd;--acc:#0e6e8c;--acc-ink:#fff;--soft:#eef3f5}
-@media (prefers-color-scheme:dark){:root{--bg:#12171d;--panel:#1b222b;--ink:#e8ecf1;--mute:#98a2b3;--line:#2f3a47;--acc:#4cc3e6;--acc-ink:#07202a;--soft:#232d38}}
+:root{--bg:#f3f1ec;--panel:#fcfbf9;--ink:#1f2b33;--mute:#7b8892;--line:#e5e1d9;--soft:#efece6;--acc:#1f7a8c;--acc-soft:rgba(31,122,140,.12);--acc-ink:#fff;--stage:#0f161d;--sh:0 1px 2px rgba(31,43,51,.05),0 10px 30px rgba(31,43,51,.07)}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1419;--panel:#151d25;--ink:#e6ebef;--mute:#8896a2;--line:#24303b;--soft:#1c2630;--acc:#5cc2cf;--acc-soft:rgba(92,194,207,.16);--acc-ink:#06232a;--stage:#0a0f14;--sh:0 1px 2px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.35)}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:var(--bg);color:var(--ink)}
-body{font:14px/1.5 system-ui,-apple-system,Tahoma,Arial,sans-serif;-webkit-text-size-adjust:100%}
-#app{height:100vh;height:100dvh;display:grid;gap:8px;
-  padding:calc(8px + env(safe-area-inset-top,0px)) calc(8px + env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) calc(8px + env(safe-area-inset-left,0px));
-  grid-template-columns:minmax(270px,330px) minmax(0,1fr)}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px;overflow-y:auto;min-height:0;display:flex;flex-direction:column;gap:6px;scrollbar-width:thin}
-.head{display:flex;align-items:center;justify-content:space-between;gap:6px}
-h1{font-size:13px;margin:0;font-weight:700;line-height:1.4}
-button{font:inherit;font-size:12px;padding:5px 6px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;line-height:1.3}
-button.on{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
-button:disabled{opacity:.5;cursor:default}
+body{font:13.5px/1.55 'Vazirmatn',system-ui,-apple-system,Tahoma,Arial,sans-serif;-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased}
+#app{height:100vh;height:100dvh;display:grid;gap:12px;
+  padding:calc(12px + env(safe-area-inset-top,0px)) calc(12px + env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) calc(12px + env(safe-area-inset-left,0px));
+  grid-template-columns:minmax(280px,340px) minmax(0,1fr)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:var(--sh);padding:12px;overflow-y:auto;min-height:0;display:flex;flex-direction:column;gap:10px;scrollbar-width:none}
+.panel::-webkit-scrollbar{display:none}
+.head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1{font-size:13px;margin:0;font-weight:600;line-height:1.4;letter-spacing:.1px}
+button{font:inherit;font-size:12px;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:10px;padding:6px 10px;cursor:pointer;line-height:1.3;transition:background .15s,border-color .15s,color .15s,box-shadow .15s,transform .1s}
+button:hover{background:var(--soft)}
+button:active{transform:scale(.98)}
+button:disabled{opacity:.45;cursor:default}
 button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.i{display:inline-grid;place-items:center;width:13px;height:13px;border:1px solid var(--mute);border-radius:50%;font:normal 9px/1 serif;color:var(--mute);margin-inline-start:5px;flex:none}
-button.lab{display:flex;align-items:center;justify-content:space-between;width:100%;background:none;border:0;padding:0;font-size:12px;text-align:start;gap:6px}
-button.lab .t{border-bottom:1px dotted var(--mute)}
-button.lab b{font-weight:600;direction:ltr;margin-inline-start:auto}
-.wind{display:flex;align-items:center;gap:8px;width:100%;text-align:start;background:var(--soft);border:0;padding:4px 6px}
-#arrow{width:34px;height:34px;flex:none;transition:transform .15s;color:var(--ink)}
-.wind small{display:block;color:var(--mute);font-size:10.5px}
-.sliders{display:grid;grid-template-columns:1fr;gap:4px 12px}
-.ctl{display:flex;flex-direction:column;min-width:0}
-.ctl.dim{opacity:.55}
-input[type=range]{width:100%;height:20px;margin:0;accent-color:var(--acc)}
-.seg,.tools,.acts{display:grid;gap:5px}
-.seg{grid-template-columns:1fr 1fr}
-.tools{grid-template-columns:repeat(3,1fr)}
-.acts{grid-template-columns:repeat(4,1fr)}
-.sec{display:flex;flex-direction:column;gap:3px}
-.links{display:flex;gap:5px}.links button{flex:1}
-.view{display:flex;flex-direction:column;gap:6px;min-height:0;min-width:0}
-.stage{position:relative;flex:1 1 0;min-height:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#000}
+.i{display:inline-grid;place-items:center;width:12px;height:12px;border:1px solid var(--mute);border-radius:50%;font:normal 8px/1 serif;color:var(--mute);margin-inline-start:5px;flex:none;opacity:.7}
+button.lab{display:flex;align-items:center;justify-content:space-between;width:100%;background:none;border:0;border-radius:6px;padding:0;font-size:11.5px;color:var(--mute);text-align:start;gap:6px}
+button.lab:hover{background:none;color:var(--ink)}
+button.lab b{font-weight:600;color:var(--ink);direction:ltr;margin-inline-start:auto;font-variant-numeric:tabular-nums}
+.windbox{display:flex;flex-direction:column;gap:7px;background:var(--soft);border-radius:14px;padding:8px}
+.wrow{display:flex;align-items:center;gap:8px}
+#arrow{width:30px;height:30px;flex:none;transition:transform .2s;color:var(--ink);cursor:pointer}
+.wname{font-size:12px;font-weight:600;line-height:1.3}
+.wsub{display:block;color:var(--mute);font-size:10.5px;font-weight:400}
+button.primary{width:100%;padding:9px 10px;font-size:13px;font-weight:600;border-radius:12px;background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+button.primary:hover{background:var(--acc);filter:brightness(1.07)}
+button.primary.stop{background:transparent;color:var(--ink);border-color:var(--mute)}
+button.primary.stop:hover{background:var(--panel)}
+.brow{display:flex;gap:6px}.brow>*{flex:1}
+.sliders{display:grid;grid-template-columns:1fr;gap:6px 14px}
+.ctl{display:flex;flex-direction:column;min-width:0;gap:1px}
+.ctl.dim{opacity:.5}
+.ctl[hidden]{display:none}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:20px;margin:0;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:var(--line)}
+input[type=range]::-moz-range-track{height:4px;border-radius:4px;background:var(--line)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;margin-top:-6px;border-radius:50%;background:var(--acc);border:3px solid var(--panel);box-shadow:0 0 0 1px var(--acc),0 1px 3px rgba(0,0,0,.2)}
+input[type=range]::-moz-range-thumb{width:10px;height:10px;border-radius:50%;background:var(--acc);border:3px solid var(--panel);box-shadow:0 0 0 1px var(--acc),0 1px 3px rgba(0,0,0,.2)}
+input[type=range]:disabled{cursor:default}
+.seg{display:grid;gap:2px;padding:3px;background:var(--soft);border-radius:12px;grid-auto-flow:column;grid-auto-columns:1fr}
+.seg button{border:0;background:transparent;border-radius:9px;color:var(--mute);padding:6px 4px}
+.seg button:hover{background:transparent;color:var(--ink)}
+.seg [data-scale]{direction:ltr}
+.seg button.on{background:var(--panel);color:var(--acc);font-weight:600;box-shadow:0 0 0 1px var(--line),0 1px 3px rgba(0,0,0,.08)}
+.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.acts button,.links button{color:var(--mute);font-size:11.5px;padding:6px 2px}
+.acts button:hover,.links button:hover{color:var(--ink)}
+.sec{display:flex;flex-direction:column;gap:5px}
+.links{display:flex;gap:6px}.links button{flex:1}
+.head button{padding:4px 10px;color:var(--acc);border-color:transparent;background:var(--acc-soft);border-radius:999px;font-size:11.5px}
+.head button:hover{background:var(--acc-soft);filter:brightness(.96)}
+.view{display:flex;flex-direction:column;gap:10px;min-height:0;min-width:0}
+.stage{position:relative;flex:1 1 0;min-height:0;border-radius:18px;overflow:hidden;background:var(--stage);box-shadow:var(--sh);border:1px solid var(--line)}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.bottom{display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center;font-size:12px}
-#legend{display:flex;align-items:center;gap:6px;direction:ltr;flex:1 1 190px;min-width:150px;background:none;border:0;padding:0}
-#bar{flex:1;height:12px;border-radius:6px;min-width:60px}
-.st{background:none;border:0;padding:0;font-size:12px;display:inline-flex;align-items:center;gap:4px}
-.st b{direction:ltr;display:inline-block;font-weight:600}
-.st .tt{border-bottom:1px dotted var(--mute)}
-#modal{position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:14px}
+#ov{cursor:crosshair}
+#hint{position:absolute;top:10px;left:50%;transform:translateX(-50%);max-width:88%;text-align:center;pointer-events:none;background:rgba(15,22,29,.72);color:#e6ebef;border-radius:999px;padding:5px 14px;font-size:11.5px;transition:opacity .4s;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+#hint.off{opacity:0}
+.bottom{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:11.5px}
+#legend{display:flex;align-items:center;gap:8px;direction:ltr;flex:1 1 190px;min-width:150px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:5px 12px;color:var(--mute)}
+#legend:hover{background:var(--panel)}
+#bar{flex:1;height:8px;border-radius:8px;min-width:60px}
+.st{display:inline-flex;align-items:center;gap:5px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:11.5px;color:var(--mute)}
+.st:hover{background:var(--panel)}
+.st[hidden]{display:none}
+.st b{direction:ltr;display:inline-block;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+.brand{display:flex;align-items:center;justify-content:center;gap:16px;direction:ltr;margin-top:6px;padding:16px 0 8px;width:100%;box-sizing:border-box;flex:1 0 auto;min-height:92px;border-top:1px solid var(--line);color:var(--ink);user-select:none}
+.brand svg{height:60px;width:auto;flex:none;display:block}
+/* the accent rule sits exactly on the logo's horizontal midline; name above and tagline below are mirrored about it */
+.brand .txt{height:60px;display:grid;grid-template-rows:1fr auto 1fr;align-items:stretch;font-family:'Cormorant Garamond',Georgia,'Times New Roman',serif}
+.brand .nm{align-self:end;font-size:23px;font-weight:600;letter-spacing:.06em;line-height:1;padding-bottom:7px;white-space:nowrap}
+.brand .ln{display:block;height:1px;background:var(--acc)}
+.brand .tg{align-self:start;font-size:10.5px;font-weight:500;letter-spacing:.27em;text-transform:uppercase;color:var(--mute);line-height:1;padding-top:7px;white-space:nowrap;margin-inline-end:-.27em}
+@media (min-width:761px) and (max-height:900px){.panel{gap:4px;padding:10px 10px 12px}.brand{min-height:0;margin-top:2px;padding:7px 0 7px;gap:13px}.brand svg,.brand .txt{height:42px}.brand .nm{font-size:17px;padding-bottom:5px}.brand .tg{font-size:8.5px;padding-top:5px}}
+@media (max-width:760px){.brand{gap:14px;padding:12px 0 6px}.brand svg,.brand .txt{height:52px}.brand .nm{font-size:20px;padding-bottom:6px}.brand .tg{font-size:9.5px;padding-top:6px}}
+#modal{position:fixed;inset:0;z-index:10;background:rgba(15,22,29,.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:14px}
 #modal[hidden]{display:none}
-.card{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;width:min(580px,100%);max-height:86vh;max-height:86dvh;display:flex;flex-direction:column;overflow:hidden}
-.card header{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--line)}
-.card h2{font-size:15px;margin:0}
-#mBody{padding:6px 14px 14px;overflow-y:auto;font-size:13.5px;line-height:1.95}
+.card{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:20px;box-shadow:0 20px 60px rgba(0,0,0,.25);width:min(580px,100%);max-height:86vh;max-height:86dvh;display:flex;flex-direction:column;overflow:hidden}
+.card header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line)}
+.card h2{font-size:15px;margin:0;font-weight:600}
+#mClose{border-radius:999px;padding:4px 12px;color:var(--mute)}
+#mBody{padding:6px 16px 16px;overflow-y:auto;font-size:13.5px;line-height:1.95}
 #mBody p{margin:8px 0}#mBody ul{margin:6px 0;padding-inline-start:20px}
-code{direction:ltr;unicode-bidi:isolate;display:inline-block;background:var(--soft);padding:0 6px;border-radius:5px;font-family:ui-monospace,Menlo,monospace;font-size:12px;line-height:1.7}
+code{direction:ltr;unicode-bidi:isolate;display:inline-block;background:var(--soft);padding:0 6px;border-radius:6px;font-family:ui-monospace,Menlo,monospace;font-size:12px;line-height:1.7}
 .note{color:var(--mute)}
 @media (orientation:portrait),(max-width:760px){
-  #app{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
-  .view{order:-1}
-  .panel{overflow-y:auto;max-height:54vh;max-height:54dvh}
-  .sliders{grid-template-columns:1fr 1fr}
+  #app{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:8px}
+  .view{order:-1;gap:8px}
+  .panel{overflow-y:auto;max-height:52vh;max-height:52dvh;gap:7px;padding:9px 10px;border-radius:16px}
+  .stage{border-radius:14px}
+  .sliders{grid-template-columns:1fr 1fr;gap:3px 14px}
+  input[type=range]{height:18px}
+  #arrow{width:26px;height:26px}
 }
-@media (orientation:landscape) and (max-height:700px) and (min-width:761px){
-  #app{grid-template-columns:minmax(300px,400px) minmax(0,1fr)}
-  .sliders{grid-template-columns:1fr 1fr}
-  #arrow{width:28px;height:28px}
+@media (orientation:landscape) and (max-height:860px) and (min-width:761px){
+  #app{grid-template-columns:minmax(310px,420px) minmax(0,1fr)}
+  .panel{gap:7px;padding:9px 10px}
+  .sliders{grid-template-columns:1fr 1fr;gap:3px 14px}
+  #arrow{width:26px;height:26px}
 }
 </style>
 </head>
@@ -76,10 +118,20 @@ code{direction:ltr;unicode-bidi:isolate;display:inline-block;background:var(--so
     <button data-info="about" aria-label="دربارهٔ برنامه">راهنما</button>
   </div>
 
-  <button class="wind" data-info="dir" aria-label="جهت باد">
-    <svg id="arrow" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20" fill="none" stroke="currentColor" opacity=".3"/><path d="M22 6v30M22 6l-7 9M22 6l7 9" stroke="var(--acc)" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    <span><b id="dirName" style="font-size:12px"></b><small>جهتی که باد از آن می‌آید (شمال = بالا)</small></span>
-  </button>
+  <div class="windbox">
+    <div class="wrow">
+      <svg id="arrow" data-info="dir" viewBox="0 0 44 44" aria-label="جهت باد"><circle cx="22" cy="22" r="20" fill="none" stroke="currentColor" opacity=".3"/><path d="M22 6v30M22 6l-7 9M22 6l7 9" stroke="var(--acc)" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="wname"><span id="dirName"></span><span class="wsub" id="wst"></span></span>
+    </div>
+    <button id="bWind" class="primary" data-act="wind">آغاز وزش باد</button>
+    <div class="brow">
+      <button id="bPause">مکث</button>
+      <div class="seg" role="group" aria-label="سرعت زمان">
+        <button data-scale="1" class="on">×1</button><button data-scale="3">×3</button><button data-scale="10">×10</button>
+      </div>
+      <button data-info="scale" aria-label="توضیح سرعت زمان">؟</button>
+    </div>
+  </div>
 
   <div class="sec">
     <button class="lab" data-info="mode"><span class="t">نمای شبیه‌سازی</span><span class="i">i</span></button>
@@ -90,27 +142,31 @@ code{direction:ltr;unicode-bidi:isolate;display:inline-block;background:var(--so
   </div>
 
   <div class="sliders">
-    <div class="ctl"><button class="lab" data-info="dir"><span class="t">زاویه باد</span><span class="i">i</span><b id="vDir"></b></button><input id="dir" type="range" min="0" max="359" value="270" aria-label="زاویه باد"></div>
-    <div class="ctl"><button class="lab" data-info="spd"><span class="t">سرعت باد (m/s)</span><span class="i">i</span><b id="vSpd"></b></button><input id="spd" type="range" min="0.5" max="8" step="0.1" value="3" aria-label="سرعت باد"></div>
-    <div class="ctl"><button class="lab" data-info="tout"><span class="t">دمای بیرون (°C)</span><span class="i">i</span><b id="vTout"></b></button><input id="tout" type="range" min="-10" max="45" value="35" aria-label="دمای بیرون"></div>
-    <div class="ctl"><button class="lab" data-info="tin"><span class="t">دمای اولیهٔ داخل (°C)</span><span class="i">i</span><b id="vTin"></b></button><input id="tin" type="range" min="-10" max="45" value="24" aria-label="دمای اولیه داخل"></div>
-    <div class="ctl"><button class="lab" data-info="kw"><span class="t">انتقال حرارت دیوار</span><span class="i">i</span><b id="vKw"></b></button><input id="kw" type="range" min="0.002" max="0.12" step="0.002" value="0.02" aria-label="انتقال حرارت دیوار"></div>
-    <div class="ctl" id="cBu"><button class="lab" data-info="bu"><span class="t">شناوری گرمایی</span><span class="i">i</span><b id="vBu"></b></button><input id="bu" type="range" min="0" max="4" step="0.1" value="1" aria-label="شناوری گرمایی"></div>
-    <div class="ctl"><button class="lab" data-info="br"><span class="t">اندازهٔ قلم</span><span class="i">i</span><b id="vBr"></b></button><input id="br" type="range" min="1" max="8" step="1" value="1" aria-label="اندازه قلم"></div>
+    <div class="ctl" id="cDir"><button class="lab" data-info="dir"><span class="t">زاویهٔ مبدأ باد</span><span class="i">i</span><b id="vDir"></b></button><input id="dir" type="range" min="0" max="359" step="1" value="270" aria-label="زاویه باد"></div>
+    <div class="ctl" id="cSide" hidden><button class="lab" data-info="dir"><span class="t">باد از سمت</span><span class="i">i</span></button>
+      <div class="seg" role="group" aria-label="سمت باد"><button id="sL" class="on">چپ</button><button id="sR">راست</button></div></div>
+    <div class="ctl"><button class="lab" data-info="spd"><span class="t">سرعت باد (m/s)</span><span class="i">i</span><b id="vSpd"></b></button><input id="spd" type="range" min="0.5" max="12" step="0.1" value="3" aria-label="سرعت باد"></div>
+    <div class="ctl"><button class="lab" data-info="gust"><span class="t">تلاطم باد (%)</span><span class="i">i</span><b id="vGust"></b></button><input id="gust" type="range" min="0" max="40" step="1" value="10" aria-label="تلاطم باد"></div>
+    <div class="ctl"><button class="lab" data-info="tout"><span class="t">دمای بیرون (°C)</span><span class="i">i</span><b id="vTout"></b></button><input id="tout" type="range" min="-10" max="45" step="0.5" value="35" aria-label="دمای بیرون"></div>
+    <div class="ctl"><button class="lab" data-info="tin"><span class="t">دمای اولیهٔ داخل (°C)</span><span class="i">i</span><b id="vTin"></b></button><input id="tin" type="range" min="-10" max="45" step="0.5" value="24" aria-label="دمای اولیه داخل"></div>
+    <div class="ctl"><button class="lab" data-info="tsrc"><span class="t">دمای منبع گرما (°C)</span><span class="i">i</span><b id="vTsrc"></b></button><input id="tsrc" type="range" min="30" max="90" step="1" value="60" aria-label="دمای منبع گرما"></div>
+    <div class="ctl"><button class="lab" data-info="kw"><span class="t">U دیوار (W/m²K)</span><span class="i">i</span><b id="vKw"></b></button><input id="kw" type="range" min="0.1" max="6" step="0.1" value="1.5" aria-label="ضریب انتقال حرارت دیوار"></div>
+    <div class="ctl" id="cBu"><button class="lab" data-info="bu"><span class="t">شناوری گرمایی</span><span class="i">i</span><b id="vBu"></b></button><input id="bu" type="range" min="0" max="3" step="0.1" value="1" aria-label="شناوری گرمایی"></div>
+    <div class="ctl"><button class="lab" data-info="br"><span class="t">اندازهٔ قلم</span><span class="i">i</span><b id="vBr"></b></button><input id="br" type="range" min="1" max="12" step="1" value="1" aria-label="اندازه قلم"></div>
   </div>
 
   <div class="sec">
     <button class="lab" data-info="tools"><span class="t">ابزار و کنترل</span><span class="i">i</span></button>
-    <div class="tools" role="group" aria-label="ابزار">
-      <button id="tWall" class="on">دیوار</button>
-      <button id="tErase">پاک‌کن / بازشو</button>
-      <button id="tHeat">منبع گرما</button>
+    <div class="seg" id="tools" role="group" aria-label="ابزار">
+      <button data-tool="wall" class="on">قلم دیوار</button>
+      <button data-tool="erase">پاک‌کن</button>
+      <button data-tool="heat">گرما</button>
+      <button data-tool="probe">سنجش</button>
     </div>
     <div class="acts">
       <button id="bSample">پلان نمونه</button>
       <button id="bReset">ریست دما</button>
       <button id="bClear">پاک‌کردن</button>
-      <button id="bPause">توقف</button>
     </div>
   </div>
 
@@ -118,18 +174,25 @@ code{direction:ltr;unicode-bidi:isolate;display:inline-block;background:var(--so
     <button data-info="formulas">فرمول‌ها</button>
     <button data-info="model">دربارهٔ مدل</button>
   </div>
+  <footer class="brand" aria-label="Haavir studios">
+  <svg viewBox="0 0 214 507" role="img" aria-label="Haavir studios logo"><path fill="currentColor" fill-rule="evenodd" d="M22.5 7.5C15.7 9.2 7.9 11.7 4.5 12.8C1.1 13.9 2.8 13.7 2.3 14.3C1.8 14.8 1.2 15.6 1.6 16.2C2.0 16.8 2.4 17.3 4.5 17.9C6.6 18.4 10.9 19.2 14.0 19.5C17.1 19.8 18.3 19.9 23.0 19.5C27.7 19.1 36.9 17.2 42.0 17.0C47.1 16.8 50.6 17.5 53.5 18.0C56.4 18.5 57.7 19.1 59.5 20.2C61.3 21.3 63.3 23.7 64.6 24.6C65.8 25.5 61.9 24.8 67.0 25.8C72.1 26.8 89.2 29.4 95.0 30.5C100.8 31.5 99.4 31.3 101.5 32.1C103.6 32.9 105.9 34.1 107.5 35.2C109.1 36.2 110.2 37.2 111.1 38.5C112.0 39.8 112.6 41.0 112.9 43.0C113.1 45.0 112.5 48.9 112.6 50.5C112.7 52.1 112.7 51.7 113.2 52.5C113.7 53.3 113.7 53.7 115.5 55.5C117.3 57.3 122.3 61.2 124.2 63.1C126.2 65.1 126.2 65.5 127.0 67.0C127.9 68.5 128.3 69.0 129.3 72.0C130.3 75.0 132.3 81.6 133.0 85.0C133.8 88.4 133.8 89.2 134.0 92.5C134.2 95.8 134.4 100.2 134.0 104.5C133.6 108.8 131.2 113.4 131.7 118.0C132.3 122.6 136.1 128.6 137.2 132.0C138.3 135.4 138.4 136.7 138.5 138.5C138.6 140.3 138.7 140.8 138.0 143.0C137.2 145.2 134.7 149.1 134.2 152.0C133.6 154.9 133.9 157.8 134.6 160.5C135.4 163.2 136.4 164.9 138.8 168.5C141.2 172.1 145.9 178.4 148.9 182.0C151.8 185.6 153.6 187.3 156.5 189.8C159.4 192.4 164.3 195.7 166.2 197.4C168.1 199.1 167.6 198.8 167.9 200.0C168.2 201.2 168.3 203.0 168.0 204.5C167.6 206.0 166.6 207.8 165.7 208.9C164.9 210.0 165.0 209.9 163.0 211.0C161.0 212.2 155.5 214.5 153.5 215.7C151.6 217.0 151.7 217.2 151.3 218.5C150.9 219.8 150.4 221.2 151.2 223.5C152.0 225.8 155.3 230.0 156.2 232.0C157.2 234.0 157.2 234.2 157.0 235.5C156.8 236.8 156.0 238.6 155.0 240.0C154.0 241.4 151.6 243.2 151.0 244.2C150.3 245.1 150.7 244.7 151.3 245.6C151.8 246.5 153.7 248.3 154.2 249.5C154.8 250.7 155.8 251.1 154.7 253.0C153.6 254.9 149.2 257.6 147.8 261.0C146.5 264.4 147.2 270.2 146.5 273.5C145.8 276.8 144.8 279.1 143.6 281.0C142.3 282.9 141.1 283.6 139.0 284.6C136.9 285.7 134.7 286.7 131.0 287.5C127.3 288.2 122.6 288.7 117.0 289.0C111.4 289.3 101.9 289.0 97.5 289.3C93.1 289.6 92.8 290.0 90.5 290.9C88.2 291.8 85.8 293.1 83.5 294.8C81.2 296.5 78.9 298.2 76.8 301.0C74.7 303.8 72.4 308.2 71.0 311.5C69.5 314.8 69.0 316.7 68.0 321.0C67.1 325.3 65.9 333.6 65.5 337.5C65.1 341.4 65.2 340.8 65.5 344.5C65.8 348.2 66.6 355.2 67.3 359.5C68.0 363.8 69.1 367.9 69.8 370.5C70.5 373.1 60.2 355.4 71.6 375.0C83.1 394.6 126.4 467.4 138.4 488.0C150.4 508.6 142.3 496.1 143.7 498.5C145.2 500.9 146.0 501.5 147.0 502.4C148.0 503.3 148.1 503.6 149.5 504.0C150.9 504.5 154.2 504.9 155.5 504.9C156.8 504.9 156.8 504.6 157.3 504.1C157.9 503.6 158.5 503.8 158.9 502.0C159.4 500.2 159.8 497.6 160.0 493.0C160.2 488.4 160.5 482.9 160.0 474.5C159.5 466.1 158.3 451.5 157.2 442.5C156.0 433.5 154.9 427.6 153.0 420.5C151.2 413.4 148.3 405.6 146.0 400.0C143.7 394.4 142.6 392.2 139.4 387.0C136.2 381.8 129.4 372.4 126.9 368.5C124.3 364.6 124.8 365.8 124.3 363.5C123.8 361.2 123.6 362.9 124.0 354.5C124.4 346.1 125.7 322.5 126.5 313.0C127.2 303.5 127.8 300.7 128.5 297.5C129.2 294.3 129.9 294.4 130.7 293.7C131.4 292.9 130.1 293.1 133.0 293.0C135.9 292.9 143.9 293.1 148.0 293.0C152.1 292.9 153.0 292.9 157.5 292.2C162.0 291.5 171.3 289.8 175.0 288.9C178.7 288.0 177.9 287.8 179.5 286.9C181.1 286.0 183.1 284.7 184.5 283.5C185.9 282.3 187.1 281.0 187.9 280.0C188.7 278.9 189.0 278.2 189.4 277.0C189.7 275.8 190.0 274.3 190.0 273.0C190.0 271.7 190.3 271.2 189.5 269.0C188.8 266.8 186.1 261.5 185.3 259.5C184.5 257.5 184.6 258.2 184.8 257.0C185.1 255.8 185.4 254.3 186.8 252.5C188.1 250.7 191.7 247.8 193.0 246.0C194.4 244.2 194.6 242.8 194.9 241.5C195.1 240.2 195.0 240.2 194.6 238.5C194.2 236.8 192.2 233.9 192.5 231.5C192.7 229.1 195.4 225.7 196.1 224.0C196.8 222.3 196.7 222.3 196.7 221.5C196.7 220.7 196.8 220.5 196.0 219.0C195.3 217.6 192.9 215.3 192.3 213.0C191.7 210.7 192.2 207.2 192.3 205.5C192.5 203.8 192.8 203.8 193.3 203.1C193.7 202.4 193.2 202.2 195.1 201.5C197.0 200.7 202.2 199.3 204.5 198.5C206.8 197.6 207.9 196.9 209.0 196.1C210.1 195.3 210.7 194.5 211.3 193.5C211.8 192.5 212.2 191.2 212.4 190.0C212.5 188.8 212.3 187.6 212.0 186.5C211.7 185.4 215.0 190.1 210.5 183.5C206.1 176.9 189.7 153.7 185.2 147.0C180.8 140.3 183.9 144.5 183.8 143.5C183.6 142.5 183.6 142.4 184.4 141.0C185.2 139.6 187.8 136.4 188.7 135.0C189.6 133.6 189.4 134.0 189.7 132.5C190.0 131.0 190.4 129.0 190.5 126.0C190.6 123.0 189.9 116.8 190.1 114.5C190.4 112.2 190.9 113.0 192.1 111.9C193.3 110.8 196.0 109.2 197.2 107.8C198.4 106.4 199.2 106.3 199.5 103.5C199.7 100.7 198.7 95.0 198.5 91.0C198.3 87.0 198.7 82.4 198.5 79.5C198.3 76.6 199.7 78.6 197.6 73.5C195.5 68.4 188.8 54.2 186.0 49.0C183.2 43.8 183.2 44.7 180.5 42.2C177.8 39.7 174.4 37.2 169.5 33.9C164.6 30.5 156.6 25.4 151.0 22.0C145.4 18.6 141.0 16.1 136.0 13.6C131.0 11.2 127.0 9.1 121.0 7.1C115.0 5.1 105.6 2.9 100.0 1.9C94.4 0.8 92.5 1.1 87.5 1.0C82.5 0.9 77.0 0.7 70.0 1.0C63.0 1.3 53.4 1.7 45.5 2.8C37.6 3.9 29.3 5.9 22.5 7.5Z"/></svg>
+  <div class="txt"><span class="nm">Haavir studios</span><i class="ln"></i><span class="tg">Architecting Art</span></div>
+</footer>
 </aside>
 
 <section class="view">
-  <div class="stage" id="stage"><canvas id="cv"></canvas><canvas id="tr"></canvas></div>
+  <div class="stage" id="stage"><canvas id="cv"></canvas><canvas id="tr"></canvas><canvas id="ov"></canvas><div id="hint"></div></div>
   <div class="bottom">
     <button id="legend" data-info="legend" aria-label="راهنمای رنگ"><span id="lo"></span><canvas id="bar" width="256" height="1"></canvas><span id="hi"></span></button>
-    <button class="st" data-info="sT"><span class="tt">دمای داخل:</span> <b id="sT">–</b></button>
-    <button class="st" data-info="sV"><span class="tt">سرعت داخل:</span> <b id="sV">–</b></button>
-    <button class="st" data-info="Ri"><span class="tt">Ri:</span> <b id="sRi">–</b></button>
-    <button class="st" data-info="Re"><span class="tt">Re:</span> <b id="sRe">–</b></button>
+    <button class="st" data-info="sT"><span>دمای داخل:</span> <b id="sT">–</b></button>
+    <button class="st" data-info="sV"><span>سرعت داخل:</span> <b id="sV">–</b></button>
+    <button class="st" data-info="Ri"><span>Ri:</span> <b id="sRi">–</b></button>
+    <button class="st" data-info="Re"><span>Re:</span> <b id="sRe">–</b></button>
+    <button class="st" data-info="clk"><span>زمان:</span> <b id="sClk">00:00</b></button>
+    <button class="st" id="cP" data-info="tools" hidden><span>نقطه:</span> <b id="sP">–</b></button>
   </div>
 </section>
+
 </div>
 
 <div id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mTitle">
@@ -144,331 +207,700 @@ window.addEventListener('error',function(e){var d=document.createElement('pre');
 (function(){
 'use strict';
 const $=id=>document.getElementById(id);
-const G=9.81,DOMAIN=20,DT=0.02,HEAT=60,CELLS=22000;
-let W=0,H=0,W2=0,N=0,DX=1,VS=1,CX=1,CY=1,PR=1;
-let u,v,ua,va,T,Ta,tmp,p,dv,solid,src,px,py,pa,M=0;
-const S={dir:270,spd:3,tout:35,tin:24,kw:0.02,bu:1,br:1,mode:'plan'};
+const G=9.81,DOMAIN=20,CELLS=20000,SS=4,RHOCP=1200,THR=0.4,NU=0.04,PRT=0.9,SRC_UPDATE=1;
+
+/* ------------------------------------------------------------------
+   Grid: cell-centred scalars (padded by one ghost layer), MAC-staggered
+   velocities (U on vertical faces, V on horizontal faces), SI units.
+------------------------------------------------------------------ */
+let W=0,H=0,W2=0,H2=0,N=0,DX=1,CX=1,CY=1,PR=1,FW=0,FH=0,GR=0;
+let Uf,Vf,Uo,Vo,Ut,Vt,Uv,Vu,Ub,Vb,fixU,fixV,mnA,mxA;
+let T,Ta,Tb,p,dv,sd,src,inside,fine,fineH,pairA,pairB,nPairs=0;
+let px,py,pa,M=0;
+const S={dir:270,spd:3,gust:10,tout:35,tin:24,tsrc:60,kw:1.5,bu:1,br:1,mode:'plan',side:'L',scale:1};
 const names=['شمال','شمال‌شرق','شرق','جنوب‌شرق','جنوب','جنوب‌غرب','غرب','شمال‌غرب'];
-let tool='wall',paused=false,dirty=true,heat=[],heatN=0,lo=0,hi=1;
-const K=(i,j)=>i+j*W2;
-const stage=$('stage'),cv=$('cv'),tr=$('tr'),ctx=cv.getContext('2d'),tx=tr.getContext('2d');
+let drawing=false,insideDirty=false,tool='wall',paused=false,running=false,Lw=0,simT=0,vmax=1,ratio=1,gf=1,geomDirty=true,fineDirty=true,heatN=0,lo=0,hi=1,probe=null,maxSub=2,cost=8;
+const ph=[Math.random()*6.28,Math.random()*6.28,Math.random()*6.28];
+const C=(i,j)=>(i+1)+(j+1)*W2;
+const stage=$('stage'),cv=$('cv'),tr=$('tr'),ov=$('ov'),ctx=cv.getContext('2d'),tx=tr.getContext('2d'),ox=ov.getContext('2d');
 const off=document.createElement('canvas'),octx=off.getContext('2d');
 const wm=document.createElement('canvas'),wctx=wm.getContext('2d');
 let img,wimg;
 
-/* ---------- colormap (LUT) ---------- */
-const stops=[[0,[49,54,149]],[.2,[69,117,180]],[.4,[116,196,220]],[.5,[170,220,140]],[.65,[254,224,100]],[.82,[244,109,67]],[1,[165,0,38]]];
+/* ---------- colormap ---------- */
+const stops=[[0,[27,58,92]],[.22,[58,124,165]],[.42,[129,195,215]],[.5,[184,224,210]],[.62,[242,227,148]],[.8,[242,166,90]],[1,[178,58,72]]];
 function cmap(t){t=Math.max(0,Math.min(1,t));for(let s=1;s<stops.length;s++){if(t<=stops[s][0]){const a=stops[s-1],b=stops[s],f=(t-a[0])/(b[0]-a[0]);return[a[1][0]+(b[1][0]-a[1][0])*f,a[1][1]+(b[1][1]-a[1][1])*f,a[1][2]+(b[1][2]-a[1][2])*f]}}return stops[6][1]}
 const lut=new Uint8ClampedArray(256*3);
 for(let i=0;i<256;i++){const c=cmap(i/255);lut[i*3]=c[0];lut[i*3+1]=c[1];lut[i*3+2]=c[2]}
 (function(){const b=$('bar').getContext('2d'),d=b.createImageData(256,1);for(let i=0;i<256;i++){d.data.set([lut[i*3],lut[i*3+1],lut[i*3+2],255],i*4)}b.putImageData(d,0,0)})();
 
-/* ---------- allocation / grid ---------- */
-function spawn(n){px[n]=1+Math.random()*W;py[n]=1+Math.random()*H;pa[n]=Math.random()*200}
+/* ---------- allocation ---------- */
 function alloc(w,h){
-  W=w;H=h;W2=w+2;N=W2*(h+2);DX=DOMAIN/Math.min(w,h);VS=DT/DX;
-  const F=()=>new Float32Array(N);
-  u=F();v=F();ua=F();va=F();T=F();Ta=F();tmp=F();p=F();dv=F();
-  solid=new Uint8Array(N);src=new Uint8Array(N);
-  off.width=wm.width=w;off.height=wm.height=h;
-  img=octx.createImageData(w,h);wimg=wctx.createImageData(w,h);
-  M=Math.round(w*h/7);px=new Float32Array(M);py=new Float32Array(M);pa=new Float32Array(M);
-  for(let n=0;n<M;n++)spawn(n);
-  dirty=true;
+  W=w;H=h;W2=w+2;H2=h+2;N=W2*H2;DX=DOMAIN/Math.min(w,h);FW=w*SS;FH=h*SS;
+  const nU=(w+1)*h,nV=w*(h+1),F=n=>new Float32Array(n);
+  Uf=F(nU);Uo=F(nU);Ut=F(nU);Uv=F(nU);Vf=F(nV);Vo=F(nV);Vt=F(nV);Vu=F(nV);
+  Ub=new Uint8Array(nU);Vb=new Uint8Array(nV);fixU=F(h);fixV=F(w);
+  mnA=F(Math.max(N,nU,nV));mxA=F(Math.max(N,nU,nV));
+  T=F(N);Ta=F(N);Tb=F(N);p=F(N);dv=F(N);
+  sd=new Uint8Array(N);src=new Uint8Array(N);inside=new Uint8Array(N);
+  pairA=new Int32Array(N*2);pairB=new Int32Array(N*2);nPairs=0;
+  off.width=w;off.height=h;wm.width=FW;wm.height=FH;fine=new Uint8Array(FW*FH);fineH=new Uint8Array(FW*FH);
+  img=octx.createImageData(w,h);wimg=wctx.createImageData(FW,FH);
+  M=Math.round(w*h/6);px=new Float32Array(M);py=new Float32Array(M);pa=new Float32Array(M);
+  for(let n=0;n<M;n++)spawnP(n);
+  geomDirty=fineDirty=true;
 }
 
-/* ---------- physics ---------- */
-function wind(){
-  const a=S.dir*Math.PI/180,s=S.spd*VS,ux=-Math.sin(a),uy=Math.cos(a);
-  if(S.mode==='sec')return[(ux<-1e-9?-1:1)*s,0];
-  return[ux*s,uy*s];
+/* ---------- smooth geometry layer (4x4 sub-cells per cell) ---------- */
+function stamp(arr,cx,cy,r,add){
+  const x0=Math.max(0,Math.floor(cx-r-1)),x1=Math.min(FW-1,Math.ceil(cx+r+1));
+  const y0=Math.max(0,Math.floor(cy-r-1)),y1=Math.min(FH-1,Math.ceil(cy+r+1));
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
+    const d=Math.hypot(x+0.5-cx,y+0.5-cy);let a=(r+0.5-d);if(a<=0)continue;if(a>1)a=1;
+    const k=y*FW+x,o=arr[k];
+    if(add){const v=a*255;if(v>o)arr[k]=v}else arr[k]=o*(1-a);
+  }
+  fineDirty=geomDirty=true;
 }
-function setBoundary(){
-  const[wx,wy]=wind();
-  for(let j=0;j<H+2;j++)for(let i=0;i<W2;i++){
-    if(i>0&&i<W+1&&j>0&&j<H+1)continue;
-    const k=K(i,j);
-    const inflow=(i===0&&wx>0)||(i===W+1&&wx<0)||(j===0&&wy>0)||(j===H+1&&wy<0);
-    if(inflow){u[k]=wx;v[k]=wy;T[k]=S.tout}
-    else{const c=K(Math.min(W,Math.max(1,i)),Math.min(H,Math.max(1,j)));u[k]=u[c];v[k]=v[c];T[k]=T[c]}
+function stroke(a,b,r,mode){
+  const dx=b[0]-a[0],dy=b[1]-a[1],n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/Math.max(0.8,r*0.35)));
+  for(let s=0;s<=n;s++){
+    const x=a[0]+dx*s/n,y=a[1]+dy*s/n;
+    if(mode==='wall'){stamp(fine,x,y,r,true);stamp(fineH,x,y,r,false)}
+    else if(mode==='heat'){stamp(fineH,x,y,r,true)}
+    else{stamp(fine,x,y,r,false);stamp(fineH,x,y,r,false)}
   }
 }
-function project(){
-  for(let j=1;j<=H;j++)for(let i=1;i<=W;i++){const k=K(i,j);dv[k]=solid[k]?0:-0.5*(u[k+1]-u[k-1]+v[k+W2]-v[k-W2])}
-  const w=1.6;
-  for(let it=0;it<30;it++)for(let j=1;j<=H;j++)for(let i=1;i<=W;i++){
-    const k=K(i,j);if(solid[k])continue;let s=0,c=0;
-    if(!solid[k-1]){s+=p[k-1];c++}if(!solid[k+1]){s+=p[k+1];c++}
-    if(!solid[k-W2]){s+=p[k-W2];c++}if(!solid[k+W2]){s+=p[k+W2];c++}
-    if(c){p[k]+=w*((dv[k]+s)/c-p[k])}else p[k]=0;
-  }
-  for(let j=1;j<=H;j++)for(let i=1;i<=W;i++){
-    const k=K(i,j);if(solid[k]){u[k]=v[k]=0;continue}
-    const pl=solid[k-1]?p[k]:p[k-1],pr=solid[k+1]?p[k]:p[k+1],pu=solid[k-W2]?p[k]:p[k-W2],pd=solid[k+W2]?p[k]:p[k+W2];
-    u[k]-=0.5*(pr-pl);v[k]-=0.5*(pd-pu);
-  }
+const m2f=m=>m/DX*SS;
+function fillR(arr,x0,y0,x1,y1,v){
+  x0=Math.max(0,Math.round(x0));y0=Math.max(0,Math.round(y0));x1=Math.min(FW,Math.round(x1));y1=Math.min(FH,Math.round(y1));
+  for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++)arr[y*FW+x]=v;
+  fineDirty=geomDirty=true;
 }
-function sample(d,x,y){
-  if(x<0.5)x=0.5;else if(x>W+0.5)x=W+0.5;
-  if(y<0.5)y=0.5;else if(y>H+0.5)y=H+0.5;
-  const i=x|0,j=y|0,fx=x-i,fy=y-j,k=i+j*W2;
-  return (d[k]*(1-fx)+d[k+1]*fx)*(1-fy)+(d[k+W2]*(1-fx)+d[k+W2+1]*fx)*fy;
-}
-/* MacCormack semi-Lagrangian advection with min/max limiter */
-function advect(d,out){
-  out.set(d);tmp.set(d);
-  for(let j=1;j<=H;j++)for(let i=1;i<=W;i++){const k=K(i,j);if(solid[k])continue;tmp[k]=sample(d,i-u[k],j-v[k])}
-  for(let j=1;j<=H;j++)for(let i=1;i<=W;i++){
-    const k=K(i,j);if(solid[k])continue;
-    let x=i-u[k],y=j-v[k];
-    if(x<0.5)x=0.5;else if(x>W+0.5)x=W+0.5;
-    if(y<0.5)y=0.5;else if(y>H+0.5)y=H+0.5;
-    const kk=(x|0)+(y|0)*W2,a=d[kk],b=d[kk+1],c=d[kk+W2],e=d[kk+W2+1];
-    const mn=Math.min(a,b,c,e),mx=Math.max(a,b,c,e);
-    const r=tmp[k]+0.5*(d[k]-sample(tmp,i+u[k],j+v[k]));
-    out[k]=r<mn?mn:r>mx?mx:r;
-  }
-}
-function step(){
-  setBoundary();
-  if(S.mode==='sec'&&S.bu>0){
-    const bf=G*DT*VS*S.bu/(S.tout+273.15);
-    for(let j=1;j<=H;j++)for(let i=1;i<=W;i++){const k=K(i,j);if(!solid[k])v[k]-=bf*(T[k]-S.tout)}
-  }
-  project();
-  advect(u,ua);advect(v,va);u.set(ua);v.set(va);
-  project();
-  advect(T,Ta);T.set(Ta);
-  Ta.set(T);const ka=0.06,kw=S.kw;
-  for(let j=1;j<=H;j++)for(let i=1;i<=W;i++){
-    const k=K(i,j),s=solid[k],t=Ta[k];let a=0,n;
-    n=k-1;a+=((s||solid[n])?kw:ka)*(Ta[n]-t);
-    n=k+1;a+=((s||solid[n])?kw:ka)*(Ta[n]-t);
-    n=k-W2;a+=((s||solid[n])?kw:ka)*(Ta[n]-t);
-    n=k+W2;a+=((s||solid[n])?kw:ka)*(Ta[n]-t);
-    T[k]=src[k]?HEAT:t+a;
-  }
-}
-
-/* ---------- plan & drawing ---------- */
-function paint(i,j,m){
-  const d=S.br,a=-((d-1)>>1),b=d>>1;
-  for(let dj=a;dj<=b;dj++)for(let di=a;di<=b;di++){
-    const x=i+di,y=j+dj;if(x<1||x>W||y<1||y>H)continue;const k=K(x,y);
-    if(m==='wall'){solid[k]=1;src[k]=0;u[k]=v[k]=0}
-    else if(m==='erase'){solid[k]=0;src[k]=0}
-    else{solid[k]=0;src[k]=1}
-  }
-  dirty=true;
-}
-function line(a,b,m){const n=Math.max(Math.abs(b[0]-a[0]),Math.abs(b[1]-a[1]),1);for(let s=0;s<=n;s++)paint(Math.round(a[0]+(b[0]-a[0])*s/n),Math.round(a[1]+(b[1]-a[1])*s/n),m)}
-let last=null;
-function pos(e){const r=tr.getBoundingClientRect();return[Math.floor((e.clientX-r.left)/r.width*W)+1,Math.floor((e.clientY-r.top)/r.height*H)+1]}
-tr.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;e.preventDefault();tr.setPointerCapture(e.pointerId);last=pos(e);line(last,last,tool)});
-tr.addEventListener('pointermove',e=>{if(!last)return;const c=pos(e);line(last,c,tool);last=c});
-['pointerup','pointercancel'].forEach(t=>tr.addEventListener(t,()=>{last=null}));
-tr.addEventListener('contextmenu',e=>e.preventDefault());
-
-function rect(x0,y0,x1,y1){for(let x=x0;x<=x1;x++){solid[K(x,y0)]=1;solid[K(x,y1)]=1}for(let y=y0;y<=y1;y++){solid[K(x0,y)]=1;solid[K(x1,y)]=1}}
-function clearV(x,ya,yb){for(let y=ya;y<=yb;y++)solid[K(x,y)]=0}
 function samplePlan(){
-  solid.fill(0);src.fill(0);
-  const bh=Math.round(H*0.5),bw=Math.round(Math.min(W*0.52,bh*1.35));
-  const x0=Math.round((W-bw)/2)+1,y0=Math.round((H-bh)/2)+1,x1=x0+bw,y1=y0+bh;
-  rect(x0,y0,x1,y1);
-  const wy=y0+Math.round(0.32*bh);clearV(x0,wy,wy+Math.max(3,Math.round(0.16*bh)));
-  const ey=y0+Math.round(0.58*bh);clearV(x1,ey,ey+Math.max(3,Math.round(0.2*bh)));
-  const xm=x0+Math.round(0.48*bw);
-  for(let y=y0;y<=y0+Math.round(0.72*bh);y++)solid[K(xm,y)]=1;
-  const dy=y0+Math.round(0.4*bh);clearV(xm,dy,dy+Math.max(3,Math.round(0.15*bh)));
-  const hs=Math.max(2,Math.round(bw*0.06)),hx=x0+Math.round(0.68*bw),hy=y0+Math.round(0.76*bh);
-  for(let y=hy;y<hy+hs;y++)for(let x=hx;x<hx+hs;x++)src[K(x,y)]=1;
-  dirty=true;resetT();
+  fine.fill(0);fineH.fill(0);
+  const Wm=W*DX,Hm=H*DX,bh=Math.min(0.4*Hm,8),bw=Math.min(0.46*Wm,12),t=0.3;
+  const gm=S.mode==='sec'?Math.max(2,Math.round(1.5/DX))*DX:0,x0=(Wm-bw)/2,y0=S.mode==='sec'?Hm-gm-bh:(Hm-bh)/2,x1=x0+bw,y1=y0+bh;
+  const R=(a,b,c,d,v)=>fillR(fine,m2f(a),m2f(b),m2f(c),m2f(d),v);
+  R(x0,y0,x1,y0+t,255);R(x0,y1-t,x1,y1,255);R(x0,y0,x0+t,y1,255);R(x1-t,y0,x1,y1,255);
+  const wy=y0+0.30*bh;R(x0-0.01,wy,x0+t+0.01,wy+1.6,0);
+  const ey=y0+0.55*bh;R(x1-t-0.01,ey,x1+0.01,ey+2.0,0);
+  const xm=x0+0.48*bw;R(xm,y0,xm+t,y0+0.72*bh,255);
+  const dy=y0+0.38*bh;R(xm-0.01,dy,xm+t+0.01,dy+1.0,0);
+  stamp(fine,m2f(x0-5),m2f(S.mode==='sec'?Hm-gm-1.2:Hm/2),m2f(1.0),true);
+  stamp(fineH,m2f(x0+0.74*bw),m2f(y0+0.8*bh),m2f(0.45),true);
+  fineDirty=geomDirty=true;syncSolids();resetT();
 }
-function bbox(){let x0=W,y0=H,x1=0,y1=0,f=false;for(let j=1;j<=H;j++)for(let i=1;i<=W;i++)if(solid[K(i,j)]){f=true;if(i<x0)x0=i;if(i>x1)x1=i;if(j<y0)y0=j;if(j>y1)y1=j}return f?[x0,y0,x1,y1]:null}
-function resetT(){
-  const b=bbox(),[wx,wy]=wind();
-  for(let j=0;j<H+2;j++)for(let i=0;i<W2;i++){
-    const k=K(i,j),inside=b&&i>=b[0]&&i<=b[2]&&j>=b[1]&&j<=b[3];
-    T[k]=inside?S.tin:S.tout;
-    if(inside||solid[k]){u[k]=0;v[k]=0}else{u[k]=wx;v[k]=wy}
-    p[k]=0;
+function syncSolids(){
+  if(!geomDirty)return;geomDirty=false;
+  GR=S.mode==='sec'?Math.max(2,Math.round(1.5/DX)):0;
+  const area=SS*SS*255;heatN=0;
+  for(let j=0;j<H;j++)for(let i=0;i<W;i++){
+    let sw=0,sh=0;
+    for(let y=j*SS;y<j*SS+SS;y++){const r=y*FW+i*SS;for(let x=0;x<SS;x++){sw+=fine[r+x];sh+=fineH[r+x]}}
+    const c=C(i,j);let wall=(sw/area>=THR)||(j>=H-GR);
+    const heat=!wall&&(sh/area>=0.5);
+    const ns=wall?1:0;
+    if(sd[c]!==ns){
+      if(!ns){let s=0,n=0;for(const q of[c-1,c+1,c-W2,c+W2])if(!sd[q]){s+=T[q];n++}T[c]=n?s/n:S.tout;p[c]=0}
+      sd[c]=ns;
+    }
+    if(heat&&!src[c])T[c]=S.tsrc;
+    else if(!heat&&src[c]&&!wall){let s=0,n=0;for(const q of[c-1,c+1,c-W2,c+W2])if(!sd[q]&&!src[q]){s+=T[q];n++}T[c]=n?s/n:S.tout}
+    src[c]=heat?1:0;if(heat)heatN++;
   }
+  buildPairs();
+  if(drawing)insideDirty=true;else refreshInside();
 }
-function rebuild(w,h){
-  const os=solid,osrc=src,ow=W,oh=H,ow2=W2;
-  alloc(w,h);
-  if(!os){samplePlan();return}
-  for(let j=1;j<=h;j++){
-    const y0=Math.floor((j-1)*oh/h)+1,y1=Math.max(y0,Math.ceil(j*oh/h));
-    for(let i=1;i<=w;i++){
-      const x0=Math.floor((i-1)*ow/w)+1,x1=Math.max(x0,Math.ceil(i*ow/w));let s=0,q=0;
-      for(let jj=y0;jj<=y1;jj++)for(let ii=x0;ii<=x1;ii++){const o=ii+jj*ow2;if(os[o])s=1;else if(osrc[o])q=1}
-      const k=K(i,j);if(s)solid[k]=1;else if(q)src[k]=1;
+/* interior detection runs only when the stroke is finished (a half-drawn wall must not count as a room);
+   before the wind starts, cells that become inside/outside take the matching start temperature */
+function refreshInside(){
+  insideDirty=false;const old=inside.slice();computeInside();
+  if(!running&&Lw<0.003)for(let c=0;c<N;c++){if(sd[c]||src[c]||inside[c]===old[c])continue;T[c]=inside[c]?S.tin:S.tout}
+}
+/* heat conduction through walls: air cell A <-> air cell B on the other side of a wall (steady U-value model) */
+function buildPairs(){
+  nPairs=0;const dxs=[-1,1,0,0],dys=[0,0,-1,1],off4=[-1,1,-W2,W2];
+  for(let j=0;j<H;j++)for(let i=0;i<W;i++){
+    const c=C(i,j);if(sd[c])continue;
+    for(let d=0;d<4;d++){
+      if(!sd[c+off4[d]])continue;
+      let ii=i+dxs[d],jj=j+dys[d],k=0;
+      while(k<10&&ii>=0&&ii<W&&jj>=0&&jj<H&&sd[C(ii,jj)]){ii+=dxs[d];jj+=dys[d];k++}
+      if(k<10&&ii>=0&&ii<W&&jj>=0&&jj<H&&!sd[C(ii,jj)]&&nPairs<pairA.length){pairA[nPairs]=c;pairB[nPairs]=C(ii,jj);nPairs++}
     }
   }
-  resetT();
+}
+/* enclosed rooms: air cells that cannot reach the outside even after closing gaps up to ~1.2 m */
+function computeInside(){
+  inside.fill(0);
+  const r=Math.max(3,Math.round(1.6/DX)),dil=new Uint8Array(N),nx=new Uint8Array(N);
+  for(let j=0;j<H;j++)for(let i=0;i<W;i++){const c=C(i,j);dil[c]=sd[c]}
+  for(let it=0;it<r;it++){
+    nx.set(dil);
+    for(let j=0;j<H;j++)for(let i=0;i<W;i++){const c=C(i,j);if(!dil[c]&&(dil[c-1]||dil[c+1]||dil[c-W2]||dil[c+W2]))nx[c]=1}
+    dil.set(nx);
+  }
+  const out=new Uint8Array(N),q=new Int32Array(W*H);let qh=0,qt=0;
+  const push=(i,j)=>{const c=C(i,j);if(!dil[c]&&!out[c]){out[c]=1;q[qt++]=c}};
+  for(let i=0;i<W;i++){push(i,0);push(i,H-1)}for(let j=0;j<H;j++){push(0,j);push(W-1,j)}
+  while(qh<qt){const c=q[qh++];for(const n of[c-1,c+1,c-W2,c+W2]){if(n<0||n>=N)continue;const jj=(n/W2|0)-1,ii=n%W2-1;if(ii<0||ii>=W||jj<0||jj>=H)continue;if(!dil[n]&&!out[n]){out[n]=1;q[qt++]=n}}}
+  // grow back through air only
+  let front=[];for(let j=0;j<H;j++)for(let i=0;i<W;i++){const c=C(i,j);if(out[c])front.push(c)}
+  for(let it=0;it<r;it++){
+    const nf=[];
+    for(const c of front)for(const n of[c-1,c+1,c-W2,c+W2]){const jj=(n/W2|0)-1,ii=n%W2-1;if(ii<0||ii>=W||jj<0||jj>=H)continue;if(!sd[n]&&!out[n]){out[n]=1;nf.push(n)}}
+    front=nf;
+  }
+  for(let j=0;j<H;j++)for(let i=0;i<W;i++){const c=C(i,j);if(!sd[c]&&!out[c])inside[c]=1}
+}
+function resetT(){
+  for(let c=0;c<N;c++){T[c]=inside[c]?S.tin:S.tout;p[c]=0}
+  for(let c=0;c<N;c++)if(src[c])T[c]=S.tsrc;
+  Uf.fill(0);Vf.fill(0);vmax=1;
 }
 
-/* ---------- particles ---------- */
-function particles(){
-  const pw=tr.width,ph=tr.height;
-  tx.globalCompositeOperation='destination-out';tx.fillStyle='rgba(0,0,0,0.10)';tx.fillRect(0,0,pw,ph);
-  tx.globalCompositeOperation='source-over';tx.strokeStyle='rgba(255,255,255,.85)';tx.lineWidth=Math.max(1,1.1*PR);tx.beginPath();
+/* ---------- wind ---------- */
+function windDir(){if(S.mode==='sec')return[S.side==='L'?1:-1,0];const a=S.dir*Math.PI/180;return[-Math.sin(a),Math.cos(a)]}
+function prof(j){
+  if(S.mode!=='sec')return 1;
+  const z=(H-GR-j-0.5)*DX;if(z<=0)return 0;
+  return Math.min(1.4,Math.pow(Math.max(z,0.5)/10,0.22));
+}
+function updateWind(dt){
+  Lw+=((running?1:0)-Lw)*(1-Math.exp(-dt/2));
+  if(!running&&Lw<0.003)Lw=0;
+  const g=S.gust/100;
+  gf=Math.max(0.2,1+g*(0.55*Math.sin(0.9*simT+ph[0])+0.3*Math.sin(2.3*simT+ph[1])+0.15*Math.sin(5.1*simT+ph[2])));
+}
+/* boundary face type: 0 blocked/slip wall, 2 fixed inflow, 3 open (p=0).
+   n = wind component pointing INTO the domain through this face. In plan view a boundary that is
+   parallel to the wind is a free-slip wall, so the wind cannot be pulled sideways. */
+function bType(n,on,solidAdj){
+  if(solidAdj)return 0;
+  if(!on)return 3;
+  if(n>1e-6)return 2;
+  if(S.mode==='plan'&&n>=-1e-6)return 0;
+  return 3;
+}
+function buildFaces(){
+  const[wx,wy]=windDir(),on=Lw>0.003,ue=S.spd*Lw*gf,nx=W+1;
+  for(let j=0;j<H;j++){
+    const row=j*nx;
+    for(let i=0;i<=W;i++){
+      let t;
+      if(i===0)t=bType(wx,on,sd[C(0,j)]);
+      else if(i===W)t=bType(-wx,on,sd[C(W-1,j)]);
+      else t=(sd[C(i-1,j)]||sd[C(i,j)])?0:1;
+      Ub[row+i]=t;
+    }
+    fixU[j]=wx*ue*prof(j);
+  }
+  for(let j=0;j<=H;j++){
+    for(let i=0;i<W;i++){
+      let t;
+      if(j===0)t=S.mode==='sec'?0:bType(wy,on,sd[C(i,0)]);
+      else if(j===H)t=bType(-wy,on,sd[C(i,H-1)]);
+      else t=(sd[C(i,j-1)]||sd[C(i,j)])?0:1;
+      Vb[j*W+i]=t;
+    }
+  }
+  for(let i=0;i<W;i++)fixV[i]=wy*ue;
+}
+function applyFaceBC(){
+  const nx=W+1;
+  for(let j=0;j<H;j++)for(let i=0;i<=W;i++){const f=j*nx+i,t=Ub[f];if(t===0)Uf[f]=0;else if(t===2)Uf[f]=fixU[j]}
+  for(let j=0;j<=H;j++)for(let i=0;i<W;i++){const f=j*W+i,t=Vb[f];if(t===0)Vf[f]=0;else if(t===2)Vf[f]=fixV[i]}
+}
+/* upstream sponge: relax the first ~10% of the domain next to every inflow side toward the exact wind
+   vector, so the free stream keeps the commanded direction and speed (no drift from open boundaries) */
+function inflowTangential(){
+  if(Lw<=0.003)return;
+  const[wx,wy]=windDir(),ue=S.spd*Lw*gf,nx=W+1,ns=Math.max(6,Math.round(0.1*Math.min(W,H)));
+  const tU=wx*ue,tV=wy*ue;
+  const relax=(arr,f,a,tg)=>{arr[f]+=a*(tg-arr[f])};
+  for(let j=0;j<H;j++)for(let i=0;i<=W;i++){
+    const f=j*nx+i;if(Ub[f]!==1)continue;let a=0;
+    if(wx>1e-6&&i<ns)a=Math.max(a,0.6*(1-i/ns));
+    if(wx<-1e-6&&W-i<ns)a=Math.max(a,0.6*(1-(W-i)/ns));
+    if(S.mode==='plan'){
+      if(wy>1e-6&&j<ns)a=Math.max(a,0.6*(1-j/ns));
+      if(wy<-1e-6&&H-1-j<ns)a=Math.max(a,0.6*(1-(H-1-j)/ns));
+    }
+    if(a>0)relax(Uf,f,a,S.mode==='sec'?fixU[j]:tU);
+  }
+  for(let j=0;j<=H;j++)for(let i=0;i<W;i++){
+    const f=j*W+i;if(Vb[f]!==1)continue;let a=0;
+    if(wx>1e-6&&i<ns)a=Math.max(a,0.6*(1-i/ns));
+    if(wx<-1e-6&&W-1-i<ns)a=Math.max(a,0.6*(1-(W-1-i)/ns));
+    if(S.mode==='plan'){
+      if(wy>1e-6&&j<ns)a=Math.max(a,0.6*(1-j/ns));
+      if(wy<-1e-6&&H-j<ns)a=Math.max(a,0.6*(1-(H-j)/ns));
+    }
+    if(a>0)relax(Vf,f,a,tV);
+  }
+}
+
+/* ---------- interpolation ---------- */
+let MN=0,MX=0;
+function smp(a,nx,ny,ox,oy,x,y){
+  let gx=x-ox,gy=y-oy;
+  if(gx<0)gx=0;else if(gx>nx-1)gx=nx-1;
+  if(gy<0)gy=0;else if(gy>ny-1)gy=ny-1;
+  let i=gx|0,j=gy|0;if(i>nx-2)i=nx-2;if(j>ny-2)j=ny-2;
+  const fx=gx-i,fy=gy-j,k=i+j*nx,a00=a[k],a10=a[k+1],a01=a[k+nx],a11=a[k+nx+1];
+  let mn=a00,mx=a00;
+  if(a10<mn)mn=a10;else if(a10>mx)mx=a10;
+  if(a01<mn)mn=a01;else if(a01>mx)mx=a01;
+  if(a11<mn)mn=a11;else if(a11>mx)mx=a11;
+  MN=mn;MX=mx;
+  return(a00*(1-fx)+a10*fx)*(1-fy)+(a01*(1-fx)+a11*fx)*fy;
+}
+/* scalar sampling that never reads solid cells (no leakage through thin walls) */
+function smpT(a,x,y,fb){
+  let gx=x+0.5,gy=y+0.5;
+  if(gx<0)gx=0;else if(gx>W2-1)gx=W2-1;
+  if(gy<0)gy=0;else if(gy>H2-1)gy=H2-1;
+  if(sd[(Math.round(gx))+(Math.round(gy))*W2]){MN=MX=fb;return fb}
+  let i=gx|0,j=gy|0;if(i>W2-2)i=W2-2;if(j>H2-2)j=H2-2;
+  const fx=gx-i,fy=gy-j,k=i+j*W2;
+  let sw=0,sv=0,mn=1e9,mx=-1e9,w,v;
+  if(!sd[k]){w=(1-fx)*(1-fy);v=a[k];sw+=w;sv+=w*v;if(v<mn)mn=v;if(v>mx)mx=v}
+  if(!sd[k+1]){w=fx*(1-fy);v=a[k+1];sw+=w;sv+=w*v;if(v<mn)mn=v;if(v>mx)mx=v}
+  if(!sd[k+W2]){w=(1-fx)*fy;v=a[k+W2];sw+=w;sv+=w*v;if(v<mn)mn=v;if(v>mx)mx=v}
+  if(!sd[k+W2+1]){w=fx*fy;v=a[k+W2+1];sw+=w;sv+=w*v;if(v<mn)mn=v;if(v>mx)mx=v}
+  if(sw<1e-6){MN=MX=fb;return fb}
+  MN=mn;MX=mx;return sv/sw;
+}
+
+/* ---------- advection (MacCormack + min/max limiter) ---------- */
+function advectVel(dt){
+  const s=dt/DX,nx=W+1;
+  // pass 1: semi-Lagrangian predictor, using the OLD velocities for both components
+  for(let j=0;j<H;j++)for(let i=0;i<=W;i++){
+    const f=j*nx+i,t=Ub[f];
+    if(t===0||t===2){Ut[f]=Uf[f];mnA[f]=mxA[f]=Uf[f];continue}
+    const il=i>0?i-1:0,ir=i<W?i:W-1;
+    const v=0.25*(Vf[j*W+il]+Vf[j*W+ir]+Vf[(j+1)*W+il]+Vf[(j+1)*W+ir]);Uv[f]=v;
+    Ut[f]=smp(Uf,nx,H,0,0.5,i-Uf[f]*s,j+0.5-v*s);mnA[f]=MN;mxA[f]=MX;
+  }
+  for(let j=0;j<=H;j++)for(let i=0;i<W;i++){
+    const f=j*W+i,t=Vb[f];
+    if(t===0||t===2){Vt[f]=Vf[f];mnA[f]=mxA[f]=Vf[f];continue}
+    const jl=j>0?j-1:0,jr=j<H?j:H-1;
+    const u=0.25*(Uf[jl*nx+i]+Uf[jl*nx+i+1]+Uf[jr*nx+i]+Uf[jr*nx+i+1]);Vu[f]=u;
+    Vt[f]=smp(Vf,W,H+1,0.5,0,i+0.5-u*s,j-Vf[f]*s);
+    // store limiter bounds for V in the upper half of mnA/mxA is not needed: recompute below
+  }
+  // pass 2: correction + limiter (U)
+  for(let j=0;j<H;j++)for(let i=0;i<=W;i++){
+    const f=j*nx+i,t=Ub[f];
+    if(t===0||t===2){Uo[f]=Uf[f];continue}
+    const u=Uf[f],v=Uv[f];
+    let r=Ut[f]+0.5*(u-smp(Ut,nx,H,0,0.5,i+u*s,j+0.5+v*s));
+    const mn=mnA[f],mx=mxA[f];if(r<mn)r=mn;else if(r>mx)r=mx;
+    Uo[f]=r;
+  }
+  for(let j=0;j<=H;j++)for(let i=0;i<W;i++){
+    const f=j*W+i,t=Vb[f];
+    if(t===0||t===2){Vo[f]=Vf[f];continue}
+    const v=Vf[f],u=Vu[f];
+    smp(Vf,W,H+1,0.5,0,i+0.5-u*s,j-v*s);const mn=MN,mx=MX;
+    let r=Vt[f]+0.5*(v-smp(Vt,W,H+1,0.5,0,i+0.5+u*s,j+v*s));
+    if(r<mn)r=mn;else if(r>mx)r=mx;
+    Vo[f]=r;
+  }
+  let q=Uf;Uf=Uo;Uo=q;q=Vf;Vf=Vo;Vo=q;
+}
+function buoyancy(dt){
+  if(S.mode!=='sec'||S.bu<=0)return;
+  const k=dt*G*S.bu/(S.tout+273.15);
+  for(let j=1;j<H;j++)for(let i=0;i<W;i++){
+    const f=j*W+i;if(Vb[f]!==1)continue;
+    Vf[f]-=k*(0.5*(T[C(i,j-1)]+T[C(i,j)])-S.tout);
+  }
+}
+function diffuseVel(dt){
+  let n=Math.ceil(NU*dt/(DX*DX)/0.2);if(n<1)n=1;if(n>8)n=8;
+  const a=NU*dt/n/(DX*DX),nx=W+1;
+  for(let k=0;k<n;k++){
+    Uo.set(Uf);
+    for(let j=0;j<H;j++)for(let i=0;i<=W;i++){
+      const f=j*nx+i,t=Ub[f];if(t!==1&&t!==3)continue;
+      const c=Uo[f],l=i>0?Uo[f-1]:c,r=i<W?Uo[f+1]:c,u=j>0?Uo[f-nx]:c,d=j<H-1?Uo[f+nx]:c;
+      Uf[f]=c+a*(l+r+u+d-4*c);
+    }
+    Vo.set(Vf);
+    for(let j=0;j<=H;j++)for(let i=0;i<W;i++){
+      const f=j*W+i,t=Vb[f];if(t!==1&&t!==3)continue;
+      const c=Vo[f],l=i>0?Vo[f-1]:c,r=i<W-1?Vo[f+1]:c,u=j>0?Vo[f-W]:c,d=j<H?Vo[f+W]:c;
+      Vf[f]=c+a*(l+r+u+d-4*c);
+    }
+  }
+}
+
+/* ---------- pressure projection (red-black SOR, exact no-penetration on solid faces) ---------- */
+let lastRes=0;
+function project(iters){
+  const nx=W+1,w=1.9;
+  for(let j=0;j<H;j++)for(let i=0;i<W;i++){
+    const c=C(i,j);if(sd[c]){dv[c]=0;continue}
+    const f=j*nx+i;dv[c]=Uf[f+1]-Uf[f]+Vf[(j+1)*W+i]-Vf[j*W+i];
+  }
+  for(let it=0;it<iters;it++){
+    for(let col=0;col<2;col++)for(let j=0;j<H;j++){
+      const fr=j*nx;
+      for(let i=(j+col)&1;i<W;i+=2){
+        const c=C(i,j);if(sd[c])continue;
+        let s=0,n=0,t=Ub[fr+i];
+        if(t===1){s+=p[c-1];n++}else if(t===3)n++;
+        t=Ub[fr+i+1];if(t===1){s+=p[c+1];n++}else if(t===3)n++;
+        t=Vb[j*W+i];if(t===1){s+=p[c-W2];n++}else if(t===3)n++;
+        t=Vb[(j+1)*W+i];if(t===1){s+=p[c+W2];n++}else if(t===3)n++;
+        if(n===0)continue;
+        p[c]+=w*((s-dv[c])/n-p[c]);
+      }
+    }
+  }
+  let mu=0,mv=0;
+  for(let j=0;j<H;j++)for(let i=0;i<=W;i++){
+    const f=j*nx+i,t=Ub[f];
+    if(t===1)Uf[f]-=p[C(i,j)]-p[C(i-1,j)];
+    else if(t===3){if(i===0)Uf[f]-=p[C(0,j)];else Uf[f]+=p[C(W-1,j)]}
+    const a=Uf[f]<0?-Uf[f]:Uf[f];if(a>mu)mu=a;
+  }
+  for(let j=0;j<=H;j++)for(let i=0;i<W;i++){
+    const f=j*W+i,t=Vb[f];
+    if(t===1)Vf[f]-=p[C(i,j)]-p[C(i,j-1)];
+    else if(t===3){if(j===0)Vf[f]-=p[C(i,0)];else Vf[f]+=p[C(i,H-1)]}
+    const a=Vf[f]<0?-Vf[f]:Vf[f];if(a>mv)mv=a;
+  }
+  vmax=Math.max(mu,mv,0.3);
+}
+function maxDiv(){
+  const nx=W+1;let m=0;
+  for(let j=0;j<H;j++)for(let i=0;i<W;i++){const c=C(i,j);if(sd[c])continue;const f=j*nx+i;const d=Math.abs(Uf[f+1]-Uf[f]+Vf[(j+1)*W+i]-Vf[j*W+i]);if(d>m)m=d}
+  return m;
+}
+
+/* ---------- temperature ---------- */
+function setTGhost(){
+  const[wx,wy]=windDir(),on=Lw>0.003;
+  for(let j=0;j<H;j++){
+    T[C(-1,j)]=(on&&wx>1e-6)?S.tout:T[C(0,j)];
+    T[C(W,j)]=(on&&wx<-1e-6)?S.tout:T[C(W-1,j)];
+  }
+  for(let i=-1;i<=W;i++){
+    const ii=Math.min(W-1,Math.max(0,i));
+    T[C(i,-1)]=(on&&wy>1e-6)?S.tout:T[C(ii,0)];
+    T[C(i,H)]=(on&&wy<-1e-6)?S.tout:T[C(ii,H-1)];
+  }
+}
+function advectT(dt){
+  const s=dt/DX,nx=W+1;
+  Tb.set(T);
+  for(let j=0;j<H;j++)for(let i=0;i<W;i++){
+    const c=C(i,j);if(sd[c]){mnA[c]=mxA[c]=T[c];continue}
+    const f=j*nx+i,u=0.5*(Uf[f]+Uf[f+1]),v=0.5*(Vf[j*W+i]+Vf[(j+1)*W+i]);
+    Tb[c]=smpT(T,i+0.5-u*s,j+0.5-v*s,T[c]);mnA[c]=MN;mxA[c]=MX;
+  }
+  Ta.set(T);
+  for(let j=0;j<H;j++)for(let i=0;i<W;i++){
+    const c=C(i,j);if(sd[c])continue;
+    const f=j*nx+i,u=0.5*(Uf[f]+Uf[f+1]),v=0.5*(Vf[j*W+i]+Vf[(j+1)*W+i]);
+    let r=Tb[c]+0.5*(T[c]-smpT(Tb,i+0.5+u*s,j+0.5+v*s,Tb[c]));
+    if(r<mnA[c])r=mnA[c];else if(r>mxA[c])r=mxA[c];
+    Ta[c]=r;
+  }
+  T.set(Ta);
+}
+function thermal(dt){
+  // wall conduction (steady U-value, no wall mass)
+  if(nPairs){
+    const cf=Math.min(0.2,S.kw*dt/(RHOCP*DX));Tb.set(T);
+    for(let n=0;n<nPairs;n++){const a=pairA[n];T[a]+=cf*(Tb[pairB[n]]-Tb[a])}
+  }
+  // turbulent + molecular diffusion
+  const kap=NU/PRT;let n=Math.ceil(kap*dt/(DX*DX)/0.2);if(n<1)n=1;if(n>8)n=8;const a=kap*dt/n/(DX*DX);
+  for(let k=0;k<n;k++){
+    Tb.set(T);
+    for(let j=0;j<H;j++)for(let i=0;i<W;i++){
+      const c=C(i,j);if(sd[c])continue;const t=Tb[c];let l=0,q;
+      q=c-1;if(!sd[q])l+=Tb[q]-t;q=c+1;if(!sd[q])l+=Tb[q]-t;q=c-W2;if(!sd[q])l+=Tb[q]-t;q=c+W2;if(!sd[q])l+=Tb[q]-t;
+      T[c]=t+a*l;
+    }
+  }
+  for(let c=0;c<N;c++)if(src[c])T[c]=S.tsrc;
+}
+
+/* ---------- one time step ---------- */
+function stepSim(dt,iters){
+  simT+=dt;updateWind(dt);
+  buildFaces();applyFaceBC();
+  advectVel(dt);
+  buoyancy(dt);
+  diffuseVel(dt);
+  applyFaceBC();inflowTangential();
+  project(iters);
+  setTGhost();
+  advectT(dt);
+  thermal(dt);
+}
+
+/* ---------- particles (real velocity, real time) ---------- */
+const LIFE=420;
+function spawnP(n){
+  let x=0,y=0;
+  for(let t=0;t<8;t++){x=Math.random()*W;y=Math.random()*H;if(!sd[C(x|0,y|0)])break}
+  px[n]=x;py[n]=y;pa[n]=Math.random()*LIFE*0.6;
+}
+function velAt(x,y){return[smp(Uf,W+1,H,0,0.5,x,y),smp(Vf,W,H+1,0.5,0,x,y)]}
+function particles(dtv){
+  const pw=tr.width,phh=tr.height;
+  if(dtv<=0)return;
+  tx.globalCompositeOperation='destination-out';tx.fillStyle='rgba(0,0,0,0.05)';tx.fillRect(0,0,pw,phh);
+  tx.globalCompositeOperation='source-over';tx.strokeStyle='rgba(255,255,255,.85)';tx.lineWidth=Math.max(1,1.1*PR);tx.lineCap='round';tx.beginPath();
+  const k=dtv/DX;
   for(let n=0;n<M;n++){
     const x=px[n],y=py[n];
-    if(pa[n]++>220||!(x>=1&&x<=W&&y>=1&&y<=H)||solid[K(x|0,y|0)]){spawn(n);continue}
-    const nx=x+sample(u,x,y)*3,ny=y+sample(v,x,y)*3;
-    tx.moveTo((x-0.5)*CX,(y-0.5)*CY);tx.lineTo((nx-0.5)*CX,(ny-0.5)*CY);px[n]=nx;py[n]=ny;
+    if(pa[n]++>LIFE||!(x>=0&&x<W&&y>=0&&y<H)||sd[C(x|0,y|0)]){spawnP(n);continue}
+    const v1=velAt(x,y);let dx=v1[0]*k,dy=v1[1]*k;
+    const m=Math.hypot(dx,dy);if(m>1.5){dx*=1.5/m;dy*=1.5/m}
+    const v2=velAt(x+0.5*dx,y+0.5*dy);dx=v2[0]*k;dy=v2[1]*k;
+    const m2=Math.hypot(dx,dy);if(m2>1.5){dx*=1.5/m2;dy*=1.5/m2}
+    const nx=x+dx,ny=y+dy;
+    if(m2>0.004){tx.moveTo(x*CX,y*CY);tx.lineTo(nx*CX,ny*CY)}
+    px[n]=nx;py[n]=ny;
   }
   tx.stroke();
 }
 
-/* ---------- render ---------- */
-function rebuildMask(){
-  const d=wimg.data;heat=[];
-  for(let j=1;j<=H;j++)for(let i=1;i<=W;i++){
-    const k=K(i,j),o=((j-1)*W+(i-1))*4;
-    if(solid[k]){d[o]=36;d[o+1]=40;d[o+2]=48;d[o+3]=255}else{d[o]=d[o+1]=d[o+2]=d[o+3]=0}
-    if(src[k])heat.push(i,j);
+/* ---------- rendering ---------- */
+function rebuildOverlay(){
+  const d=wimg.data;
+  for(let k=0;k<FW*FH;k++){
+    const o=k*4,a=fine[k],h=fineH[k];
+    if(a>0){d[o]=30;d[o+1]=38;d[o+2]=50;d[o+3]=a}
+    else if(h>0){d[o]=255;d[o+1]=255;d[o+2]=255;d[o+3]=h*0.6}
+    else{d[o]=d[o+1]=d[o+2]=d[o+3]=0}
   }
-  wctx.putImageData(wimg,0,0);heatN=heat.length/2;dirty=false;
+  wctx.putImageData(wimg,0,0);fineDirty=false;
 }
 function draw(){
-  if(dirty)rebuildMask();
-  lo=Math.min(S.tin,S.tout)-1;hi=Math.max(S.tin,S.tout)+(heatN?10:1);
+  if(fineDirty)rebuildOverlay();
+  lo=Math.min(S.tin,S.tout)-1;hi=Math.max(S.tin,S.tout)+1;if(heatN)hi=Math.max(hi,Math.min(S.tsrc,hi+10));
   const inv=255/(hi-lo),d=img.data;
-  for(let j=1;j<=H;j++)for(let i=1;i<=W;i++){
-    const k=K(i,j),o=((j-1)*W+(i-1))*4;
-    let x=((T[k]-lo)*inv+0.5)|0;x=x<0?0:x>255?255:x;x*=3;
+  for(let j=0;j<H;j++)for(let i=0;i<W;i++){
+    const c=C(i,j),o=(j*W+i)*4;let t;
+    if(sd[c]){let s=0,n=0;for(const q of[c-1,c+1,c-W2,c+W2])if(!sd[q]){s+=T[q];n++}t=n?s/n:S.tout}else t=T[c];
+    let x=((t-lo)*inv+0.5)|0;x=x<0?0:x>255?255:x;x*=3;
     d[o]=lut[x];d[o+1]=lut[x+1];d[o+2]=lut[x+2];d[o+3]=255;
   }
   octx.putImageData(img,0,0);
   ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(off,0,0,cv.width,cv.height);
-  ctx.imageSmoothingEnabled=false;ctx.drawImage(wm,0,0,cv.width,cv.height);
-  if(heatN){
-    ctx.strokeStyle='#fff';ctx.lineWidth=Math.max(1,PR*1.2);
-    for(let n=0;n<heat.length;n+=2)ctx.strokeRect((heat[n]-1)*CX+1,(heat[n+1]-1)*CY+1,CX-2,CY-2);
+  ctx.drawImage(wm,0,0,cv.width,cv.height);
+  if(GR){
+    const y=(H-GR)*CY;ctx.fillStyle='#3a342d';ctx.fillRect(0,y,cv.width,cv.height-y);
+    ctx.fillStyle='rgba(255,255,255,.25)';ctx.fillRect(0,y,cv.width,Math.max(1,PR));
   }
   $('lo').textContent=lo.toFixed(0)+'°C';$('hi').textContent=hi.toFixed(0)+'°C';
 }
-const sup=s=>String(s).replace(/[0-9-]/g,c=>'⁰¹²³⁴⁵⁶⁷⁸⁹⁻'['0123456789-'.indexOf(c)]);
-function stats(){
-  const b=bbox();
-  if(!b){['sT','sV','sRi','sRe'].forEach(id=>$(id).textContent='–');return}
-  let s=0,sv=0,c=0;
-  for(let j=b[1];j<=b[3];j++)for(let i=b[0];i<=b[2];i++){const k=K(i,j);if(solid[k])continue;s+=T[k];sv+=Math.hypot(u[k],v[k])/VS;c++}
-  if(!isFinite(s+sv)){resetT();return}
-  if(!c){['sT','sV','sRi','sRe'].forEach(id=>$(id).textContent='–');return}
-  const tm=s/c,L=(b[2]-b[0]+1)*DX,dT=Math.abs(tm-S.tout);
-  const Ri=G*(1/(S.tout+273.15))*dT*L/(S.spd*S.spd),Re=S.spd*L/1.5e-5;
-  $('sT').textContent=tm.toFixed(1)+' °C';$('sV').textContent=(sv/c).toFixed(2)+' m/s';
-  $('sRi').textContent=Ri<0.01?'<0.01':Ri>100?'>100':Ri.toFixed(2);
-  const e=Math.floor(Math.log10(Re));$('sRe').textContent=Re<1000?Re.toFixed(0):(Re/Math.pow(10,e)).toFixed(1)+'×10'+sup(e);
+function compass(){
+  const w=ov.width,h=ov.height;ox.clearRect(0,0,w,h);
+  const r=24*PR,cx=r+12*PR,cy=r+12*PR;
+  ox.fillStyle='rgba(15,22,29,.6)';ox.beginPath();ox.arc(cx,cy,r,0,6.2832);ox.fill();
+  ox.strokeStyle='rgba(255,255,255,.35)';ox.lineWidth=PR;ox.stroke();
+  ox.fillStyle='#fff';ox.font='600 '+(10*PR)+'px system-ui,sans-serif';ox.textAlign='center';ox.textBaseline='middle';
+  const[wx,wy]=windDir();
+  if(S.mode==='plan'){
+    ox.fillText('N',cx,cy-r+8*PR);
+    const a=Math.atan2(wy,wx),ex=cx+Math.cos(a)*r*0.62,ey=cy+Math.sin(a)*r*0.62,sx=cx-Math.cos(a)*r*0.5,sy=cy-Math.sin(a)*r*0.5;
+    arrowLine(sx,sy,ex,ey,r);
+  }else{
+    const a=S.side==='L'?0:Math.PI;
+    arrowLine(cx-Math.cos(a)*r*0.55,cy-Math.sin(a)*r*0.55,cx+Math.cos(a)*r*0.55,cy+Math.sin(a)*r*0.55,r);
+  }
+  if(probe){
+    const x=probe.x*CX,y=probe.y*CY;ox.strokeStyle='#fff';ox.lineWidth=1.5*PR;ox.beginPath();ox.arc(x,y,6*PR,0,6.2832);ox.moveTo(x-11*PR,y);ox.lineTo(x-3*PR,y);ox.moveTo(x+3*PR,y);ox.lineTo(x+11*PR,y);ox.moveTo(x,y-11*PR);ox.lineTo(x,y-3*PR);ox.moveTo(x,y+3*PR);ox.lineTo(x,y+11*PR);ox.stroke();
+    ox.strokeStyle='rgba(0,0,0,.5)';ox.lineWidth=PR*.6;ox.stroke();
+  }
 }
+function arrowLine(x0,y0,x1,y1,r){
+  ox.strokeStyle=running||Lw>0.01?'#7fe3f0':'rgba(255,255,255,.55)';ox.fillStyle=ox.strokeStyle;ox.lineWidth=2*PR;ox.lineCap='round';
+  ox.beginPath();ox.moveTo(x0,y0);ox.lineTo(x1,y1);ox.stroke();
+  const a=Math.atan2(y1-y0,x1-x0),h=7*PR;
+  ox.beginPath();ox.moveTo(x1+Math.cos(a)*3*PR,y1+Math.sin(a)*3*PR);ox.lineTo(x1-Math.cos(a-0.5)*h,y1-Math.sin(a-0.5)*h);ox.lineTo(x1-Math.cos(a+0.5)*h,y1-Math.sin(a+0.5)*h);ox.closePath();ox.fill();
+}
+const sup=s=>String(s).replace(/[0-9-]/g,c=>'⁰¹²³⁴⁵⁶⁷⁸⁹⁻'['0123456789-'.indexOf(c)]);
+const arrows=['→','↘','↓','↙','←','↖','↑','↗'];
+function stats(){
+  let s=0,sv=0,c0=0,x0=W,x1=-1;
+  for(let j=0;j<H;j++)for(let i=0;i<W;i++){const c=C(i,j);if(!inside[c])continue;const f=j*(W+1)+i;
+    s+=T[c];sv+=Math.hypot(0.5*(Uf[f]+Uf[f+1]),0.5*(Vf[j*W+i]+Vf[(j+1)*W+i]));c0++;if(i<x0)x0=i;if(i>x1)x1=i}
+  if(!isFinite(s+sv)){resetT();return}
+  const ids=['sT','sV','sRi','sRe'];
+  if(!c0){ids.forEach(id=>$(id).textContent='–')}
+  else{
+    const tm=s/c0,L=(x1-x0+1)*DX,dT=Math.abs(tm-S.tout),U=Math.max(S.spd,0.1);
+    const Ri=G/(S.tout+273.15)*dT*L/(U*U),Re=U*L/1.5e-5;
+    $('sT').textContent=tm.toFixed(2)+' °C';$('sV').textContent=(sv/c0).toFixed(2)+' m/s';
+    $('sRi').textContent=Ri<0.01?'<0.01':Ri>100?'>100':Ri.toFixed(2);
+    const e=Math.floor(Math.log10(Re));$('sRe').textContent=Re<1000?Re.toFixed(0):(Re/Math.pow(10,e)).toFixed(1)+'×10'+sup(e);
+  }
+  const m=Math.floor(simT/60),sec=Math.floor(simT%60);
+  $('sClk').textContent=(m<10?'0':'')+m+':'+(sec<10?'0':'')+sec+(paused?' ⏸':' ×'+ratio.toFixed(1));
+  if(probe)probeText();
+  const st=$('wst');
+  if(running)st.textContent=(Lw<0.95?'باد در حال افزایش… ':'باد در حال وزش • ')+(S.spd*Lw*gf).toFixed(1)+' m/s';
+  else st.textContent=Lw>0.01?'باد در حال فروکش…':'طراحی: باد خاموش است';
+  $('hint').classList.toggle('off',running||Lw>0.01||!!probe&&tool==='probe');
+}
+function probeText(){
+  const i=Math.max(0,Math.min(W-1,probe.x|0)),j=Math.max(0,Math.min(H-1,probe.y|0));
+  if(sd[C(i,j)]){$('sP').textContent='دیوار';return}
+  const t=smp(T,W2,H2,-0.5,-0.5,probe.x,probe.y),u=smp(Uf,W+1,H,0,0.5,probe.x,probe.y),v=smp(Vf,W,H+1,0.5,0,probe.x,probe.y),sp=Math.hypot(u,v);
+  let dir='آرام';
+  if(sp>0.03){
+    if(S.mode==='plan'){let th=Math.atan2(-u,v)*180/Math.PI;if(th<0)th+=360;dir='از '+names[Math.round(th/45)%8]}
+    else{let a=Math.atan2(v,u)*180/Math.PI;if(a<0)a+=360;dir=arrows[Math.round(a/45)%8]}
+  }
+  $('sP').textContent=t.toFixed(2)+' °C · '+sp.toFixed(2)+' m/s · '+dir;
+}
+
+/* ---------- pointer input ---------- */
+let last=null;
+function fpos(e){const r=ov.getBoundingClientRect();return[(e.clientX-r.left)/r.width*FW,(e.clientY-r.top)/r.height*FH]}
+function setProbe(e){const f=fpos(e);probe={x:f[0]/SS,y:f[1]/SS};$('cP').hidden=false;probeText()}
+const brushR=()=>S.br*SS/2;
+ov.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='mouse'&&e.button!==0)return;e.preventDefault();ov.setPointerCapture(e.pointerId);
+  if(tool==='probe'){last='probe';setProbe(e);return}
+  drawing=true;last=fpos(e);stroke(last,last,brushR(),tool);
+});
+ov.addEventListener('pointermove',e=>{
+  if(tool==='probe'){if(last==='probe'||e.pointerType==='mouse')setProbe(e);return}
+  if(!last)return;
+  const evs=(e.getCoalescedEvents&&e.getCoalescedEvents())||[e];
+  for(const ev of(evs.length?evs:[e])){const c=fpos(ev);stroke(last,c,brushR(),tool);last=c}
+});
+['pointerup','pointercancel'].forEach(t=>ov.addEventListener(t,()=>{last=null;drawing=false}));
+ov.addEventListener('contextmenu',e=>e.preventDefault());
 
 /* ---------- UI ---------- */
 function ui(){
-  const plan=S.mode==='plan',w0=wind()[0];
-  $('vDir').textContent=S.dir+'°';$('vSpd').textContent=S.spd.toFixed(1);$('vTout').textContent=S.tout;$('vTin').textContent=S.tin;
-  $('vKw').textContent=S.kw.toFixed(3);
-  $('vBu').textContent=plan?'خاموش':S.bu.toFixed(1);
-  $('bu').disabled=plan;$('cBu').classList.toggle('dim',plan);
+  const plan=S.mode==='plan';
+  $('vDir').textContent=S.dir+'°';$('vSpd').textContent=S.spd.toFixed(1);$('vGust').textContent=S.gust;
+  $('vTout').textContent=S.tout;$('vTin').textContent=S.tin;$('vTsrc').textContent=S.tsrc;$('vKw').textContent=S.kw.toFixed(1);
+  $('vBu').textContent=plan?'خاموش':S.bu.toFixed(1);$('bu').disabled=plan;$('cBu').classList.toggle('dim',plan);
   $('vBr').textContent=S.br+' سلول ≈ '+Math.round(S.br*DX*100)+' cm';
-  $('dirName').textContent=plan?'باد از '+names[Math.round(S.dir/45)%8]+' می‌وزد':(w0>0?'باد از چپ می‌وزد':'باد از راست می‌وزد');
-  $('arrow').style.transform='rotate('+(plan?S.dir+180:(w0>0?90:270))+'deg)';
+  $('cDir').hidden=!plan;$('cSide').hidden=plan;
+  $('dirName').textContent=plan?'باد از '+names[Math.round(S.dir/45)%8]+' ('+S.dir+'°)':(S.side==='L'?'باد از چپ':'باد از راست');
+  const rot=plan?S.dir+180:(S.side==='L'?90:270);$('arrow').style.transform='rotate('+rot+'deg)';
   $('mPlan').classList.toggle('on',plan);$('mSec').classList.toggle('on',!plan);
+  $('sL').classList.toggle('on',S.side==='L');$('sR').classList.toggle('on',S.side==='R');
+  const b=$('bWind');b.textContent=running?'توقف باد':'آغاز وزش باد';b.classList.toggle('stop',running);
+  $('bPause').textContent=paused?'ادامه':'مکث';
+  $('hint').textContent='باد خاموش است: نخست پلان را بکشید، سپس «آغاز وزش باد» را بزنید';
 }
-[['dir','dir'],['spd','spd'],['tout','tout'],['tin','tin'],['kw','kw'],['bu','bu'],['br','br']].forEach(([id,key])=>{
+[['dir','dir'],['spd','spd'],['gust','gust'],['tout','tout'],['tin','tin'],['tsrc','tsrc'],['kw','kw'],['bu','bu'],['br','br']].forEach(([id,key])=>{
   $(id).addEventListener('input',e=>{S[key]=parseFloat(e.target.value);ui()});
 });
-const tb={tWall:'wall',tErase:'erase',tHeat:'heat'};
-Object.keys(tb).forEach(id=>$(id).addEventListener('click',()=>{tool=tb[id];Object.keys(tb).forEach(x=>$(x).classList.toggle('on',x===id))}));
-$('mPlan').onclick=()=>{S.mode='plan';ui()};
-$('mSec').onclick=()=>{S.mode='sec';ui()};
+let prevTool='wall';
+function setTool(t){
+  if(t==='probe'&&tool==='probe')t=prevTool;            // second tap on «سنجش» switches it off
+  else if(t!=='probe')prevTool=t;
+  else prevTool=tool;
+  tool=t;
+  [...$('tools').children].forEach(x=>x.classList.toggle('on',x.dataset.tool===tool));
+  if(tool!=='probe'){probe=null;$('cP').hidden=true}
+  ov.style.cursor=tool==='probe'?'crosshair':'cell';
+}
+$('tools').addEventListener('click',e=>{const b=e.target.closest('[data-tool]');if(!b)return;setTool(b.dataset.tool)});
+$('cP').addEventListener('click',()=>{if(tool==='probe')setTool('probe')},true);
+document.querySelectorAll('[data-scale]').forEach(b=>b.addEventListener('click',()=>{S.scale=+b.dataset.scale;document.querySelectorAll('[data-scale]').forEach(x=>x.classList.toggle('on',x===b))}));
+function setMode(m){S.mode=m;geomDirty=true;syncSolids();resetT();Lw=running?Lw:0;ui()}
+$('mPlan').onclick=()=>setMode('plan');
+$('mSec').onclick=()=>setMode('sec');
+$('sL').onclick=()=>{S.side='L';ui()};$('sR').onclick=()=>{S.side='R';ui()};
+$('bWind').onclick=()=>{running=!running;if(running)paused=false;ui()};
+$('bPause').onclick=()=>{paused=!paused;ui()};
 $('bSample').onclick=samplePlan;
-$('bReset').onclick=resetT;
-$('bClear').onclick=()=>{solid.fill(0);src.fill(0);dirty=true;resetT()};
-$('bPause').onclick=e=>{paused=!paused;e.target.textContent=paused?'ادامه':'توقف'};
+$('bReset').onclick=()=>{simT=0;resetT()};
+$('bClear').onclick=()=>{fine.fill(0);fineH.fill(0);fineDirty=geomDirty=true;syncSolids();resetT()};
 
 /* ---------- info dialog ---------- */
 const INFO={
-about:{t:'دربارهٔ این برنامه',b:`<p>این برنامه جریان هوا و میدان دما را در یک <b>برش دوبعدی</b> حل می‌کند: باد از مرزها وارد می‌شود، دور دیوارها می‌پیچد، از بازشوها می‌گذرد و دما را جابه‌جا می‌کند.</p>
-<p><b>روش عددی:</b> «سیال پایدار» (Stable Fluids، استام ۱۹۹۹) با انتقال نیم‌لاگرانژی از نوع MacCormack همراه با محدودکنندهٔ کمینه/بیشینه، و حل معادلهٔ پواسون فشار با روش SOR برای برقراری تراکم‌ناپذیری. دما با معادلهٔ جابه‌جایی–پخش و دیوارها با رسانش حرارت مدل می‌شوند.</p>
-<p><b>تعامل:</b> با انگشت یا ماوس روی تصویر بکشید تا دیوار، بازشو یا منبع گرما رسم شود. روی هر عنوان یا مقدار کلیک کنید تا توضیح علمی آن را ببینید.</p>
-<p><b>ابعاد:</b> شبکهٔ محاسباتی با اندازهٔ صفحه تغییر می‌کند و ضلع کوتاه‌تر تصویر معادل ۲۰ متر است.</p>
-<p class="note">مدل کیفی است و برای طراحی نهایی جایگزین CFD سه‌بعدی یا اندازه‌گیری نمی‌شود.</p>`},
-mode:{t:'نمای شبیه‌سازی: پلان یا مقطع',b:`<p><b>پلان (افقی):</b> برش افقی ساختمان از بالا. گرانش بر صفحهٔ تصویر <b>عمود</b> است، پس نیروی شناوری مؤلفه‌ای در صفحه ندارد و در این نما غیرفعال می‌شود. جریان فقط تحت اثر باد و اختلاف فشار است و دما جابه‌جا و پخش می‌شود. باد از هر جهت قطب‌نما می‌تواند بیاید.</p>
-<p><b>مقطع (عمودی):</b> برش قائم ساختمان. بالای تصویر سقف است و گرانش رو به پایین؛ بنابراین هوای گرم‌تر از دمای محیط بالا می‌رود و هوای سردتر پایین می‌آید (اثر دودکش). باد در این نما افقی است و فقط از چپ یا راست می‌آید.</p>
-<p>در نمای مقطع زمین مدل نشده و مرزها باز هستند.</p>`},
-dir:{t:'زاویهٔ باد',b:`<p><b>تعریف:</b> جهت هواشناختی باد، یعنی جهتی که باد <b>از آن می‌آید</b>، از شمال (بالای تصویر) و ساعت‌گرد: ۰° شمالی، ۹۰° شرقی، ۱۸۰° جنوبی، ۲۷۰° غربی.</p>
-<p><b>در مدل:</b> مؤلفه‌های سرعت مرز ورودی <code>u = −U·sinθ</code> و <code>v = U·cosθ</code> (محور y رو به پایین) تنظیم می‌شود.</p>
-<p><b>اثر فیزیکی:</b> نمای رو به باد فشار مثبت و نمای پشت به باد مکش پیدا می‌کند: <code>ΔP = C<sub>p</sub>·½ρU²</code>. معمولاً C<sub>p</sub> رو به باد حدود +۰٫۵ تا +۰٫۸ و پشت به باد حدود −۰٫۳ تا −۰٫۵ است. تهویهٔ متقاطع زمانی مؤثر است که بازشو در نماهای رو به باد و پشت به باد هر دو وجود داشته باشد.</p>`},
-spd:{t:'سرعت باد',b:`<p>سرعت باد در مرز ورودی بر حسب متر بر ثانیه. ۳ m/s حدود بوفورت ۲ (نسیم سبک) و ۸ m/s حدود بوفورت ۵ است.</p>
-<p><b>فشار دینامیکی:</b> <code>q = ½ρU²</code> با ρ≈۱٫۲ kg/m³؛ برای U=۳ حدود ۵٫۴ Pa.</p>
-<p><b>پروفیل توانی باد با ارتفاع:</b> <code>U(z)=U<sub>ref</sub>(z/z<sub>ref</sub>)<sup>α</sup></code> که α حدود ۰٫۱۴ در زمین باز، ۰٫۲۲ حومه و ۰٫۳۳ شهر متراکم است (برش دوبعدی این تغییر را لحاظ نمی‌کند).</p>
-<p><b>تهویهٔ ناشی از باد:</b> <code>Q = C<sub>d</sub>·A·U·√ΔC<sub>p</sub></code> با C<sub>d</sub>≈۰٫۶ تا ۰٫۶۵؛ دبی هوا با سرعت باد و مساحت بازشو متناسب است.</p>
-<p><b>عدد رینولدز:</b> <code>Re = UL/ν</code> با ν≈۱٫۵×۱۰⁻⁵ m²/s. جریان واقعی دور ساختمان کاملاً آشفته است (Re حدود ۱۰⁶)؛ این مدل آشفتگی k‑ε ندارد.</p>`},
-tout:{t:'دمای هوای بیرون',b:`<p>دمای باد ورودی از مرزها و دمای مرجع T<sub>∞</sub> برای محاسبهٔ شناوری.</p>
-<p><b>اثر دودکش:</b> اختلاف دما چگالی را تغییر می‌دهد و تهویهٔ طبیعی ایجاد می‌کند: <code>Q = C<sub>d</sub>·A·√(2gh·ΔT/T)</code>.</p>
-<p><b>بار حرارتی تهویه:</b> <code>Φ = ρ·c<sub>p</sub>·Q·ΔT</code> با ρc<sub>p</sub>≈۱۲۰۰ J/(m³·K). هرچه ΔT و دبی بیشتر باشد، گرما یا سرمای بیشتری وارد ساختمان می‌شود.</p>
-<p><b>آسایش:</b> بر اساس ISO 7730 و ASHRAE 55، دمای عملکردی مطلوب تقریباً ۲۰ تا ۲۴ °C در زمستان و ۲۳ تا ۲۶ °C در تابستان است.</p>`},
-tin:{t:'دمای اولیهٔ داخل',b:`<p>شرط اولیهٔ دما در ناحیهٔ محصور به دیوارها (کوچک‌ترین مستطیل شامل همهٔ دیوارها). با «ریست دما» دوباره اعمال می‌شود.</p>
-<p><b>ثابت زمانی:</b> تعویض هوا باعث می‌شود دمای داخل به‌تدریج به دمای بیرون نزدیک شود: <code>τ = V/Q = 1/ACH</code> که <code>ACH = 3600·Q/V</code> (تعداد تعویض هوا در ساعت). مثلاً با ACH=۵ مقدار τ حدود ۱۲ دقیقه است.</p>
-<p>جرم حرارتی واقعی ساختمان (سقف، کف، مبلمان) این زمان را طولانی‌تر می‌کند؛ مدل فقط حرارت هوا و دیوارهای نازک را دارد.</p>`},
-kw:{t:'انتقال حرارت دیوار',b:`<p>در مدل، این عدد ضریب پخش حرارتی بی‌بعد سلول‌های دیوار است: <code>a = α·Δt/Δx²</code>. مقدار بزرگ‌تر یعنی گرما سریع‌تر از دیوار عبور می‌کند، یعنی عایق ضعیف‌تر.</p>
-<p><b>مفهوم واقعی:</b> شار حرارتی از دیوار <code>q = U·A·ΔT</code> و <code>U = 1/(R<sub>si</sub> + ΣL/λ + R<sub>se</sub>)</code> است. مقدار U حدود ۱٫۵ تا ۲ W/m²K برای دیوار آجری بدون عایق، حدود ۰٫۳ برای دیوار عایق‌دار، حدود ۲٫۸ برای شیشهٔ دوجداره و حدود ۵٫۸ برای شیشهٔ تک‌جداره است.</p>
-<p class="note">این عدد با U بر حسب W/m²K برابر نیست؛ فقط کیفی متناسب با آن است.</p>`},
-bu:{t:'شناوری گرمایی',b:`<p>ضریب مقیاس نیروی شناوری در تقریب بوسینسک: <code>f = g·β·(T − T<sub>∞</sub>)</code> با <code>β ≈ 1/T<sub>K</sub></code>. مقدار ۱ یعنی فیزیکی و مقدارهای بزرگ‌تر اثر را اغراق می‌کنند تا در زمان کوتاه دیده شود.</p>
-<p><b>عدد ریچاردسون:</b> <code>Ri = gβΔT·L/U²</code>. اگر Ri&lt;۰٫۱ جابه‌جایی اجباری (باد) غالب است، اگر Ri&gt;۱۰ جابه‌جایی طبیعی (شناوری) غالب است و بین این دو، جریان ترکیبی است.</p>
-<p>تقریب بوسینسک وقتی دقیق است که ΔT/T کوچک باشد (حدود ΔT&lt;۳۰ K).</p>
-<p class="note">این اثر فقط در نمای «مقطع» فعال است، چون در پلان گرانش عمود بر صفحه است.</p>`},
-br:{t:'اندازهٔ قلم',b:`<p>اندازهٔ قلم بر حسب تعداد سلول شبکه (قطر قلم) و معادل آن بر حسب سانتی‌متر نمایش داده می‌شود. کوچک‌ترین اندازه یک سلول است، یعنی نازک‌ترین دیوار ممکن در این شبکه.</p>
-<p>ضخامت هر سلول برابر <code>Δx = 20 m / min(Nx, Ny)</code> است. با تغییر اندازهٔ صفحه، Δx و در نتیجه ضخامت قلم بر حسب سانتی‌متر تغییر می‌کند.</p>
-<p>دیوار نازک‌تر یعنی حجم جرم حرارتی کمتر و تفکیک بهتر بازشوها؛ ولی دیوار باید دست‌کم یک سلول ضخامت داشته باشد تا جریان از آن عبور نکند.</p>`},
+about:{t:'دربارهٔ این برنامه',b:`<p>این برنامه جریان هوا و میدان دمای یک <b>برش دوبعدی</b> را به‌صورت زمان‌واقعی حل می‌کند و همهٔ کمیت‌ها در یکای SI هستند (متر، ثانیه، °C). ضلع کوتاه‌تر تصویر ۲۰ متر است.</p>
+<p><b>روند کار:</b> نخست پلان را با قلم بکشید (باد خاموش است)؛ سپس «آغاز وزش باد» را بزنید. باد در حدود ۲ ثانیه به‌تدریج به سرعت تنظیم‌شده می‌رسد و با «توقف باد» به همان شکل فروکش می‌کند.</p>
+<p><b>تعامل:</b> روی هر عنوان، مقدار یا عدد کلیک کنید تا توضیح علمی آن را ببینید. ابزار «سنجش» دما و سرعت دقیق هر نقطه را می‌خواند.</p>
+<p class="note">مدل کیفی است و برای طراحی نهایی جایگزین CFD سه‌بعدی یا اندازه‌گیری نیست.</p>`},
+scale:{t:'سرعت زمان',b:`<p>در حالت ×۱ زمان شبیه‌سازی با زمان واقعی برابر است؛ یعنی باد ۳ m/s در ۱ ثانیه واقعاً ۳ متر جابه‌جا می‌شود. تغییر دمای هوای اتاق بسیار کند است (دقیقه تا ساعت)، پس برای دیدن آن می‌توانید زمان را ×۳ یا ×۱۰ کنید.</p>
+<p>گام زمانی بر اساس شرط کورانت <code>CFL = U·Δt/Δx ≤ 1</code> محدود می‌شود. اگر دستگاه نتواند به سرعت درخواستی برسد، عدد کنار ساعت (مثلاً ×۰٫۷) سرعت واقعی شبیه‌سازی را نشان می‌دهد.</p>`},
+mode:{t:'نمای شبیه‌سازی: پلان یا مقطع',b:`<p><b>پلان (افقی):</b> برش افقی از بالا. گرانش بر صفحه عمود است، پس شناوری در صفحه اثری ندارد و خاموش می‌شود. باد از هر زاویهٔ قطب‌نما می‌تواند بیاید و سرعت آن در کل صفحه یکنواخت است.</p>
+<p><b>مقطع (عمودی):</b> برش قائم؛ بالا آسمان و پایین زمین است (لایهٔ خاکی ۱٫۵ متری با شرط چسبندگی). باد فقط از چپ یا راست می‌آید و با ارتفاع طبق قانون توانی تغییر می‌کند: <code>U(z)=U<sub>ref</sub>(z/10)<sup>0.22</sup></code>. هوای گرم‌تر از محیط بالا می‌رود و هوای سردتر پایین می‌آید.</p>
+<p>با تغییر نما، میدان‌ها صفر و دما ریست می‌شود.</p>`},
+dir:{t:'جهت باد',b:`<p>زاویه، جهت هواشناختی است: جهتی که باد <b>از آن</b> می‌آید، از شمال (بالای تصویر) و ساعت‌گرد. ۰° شمال، ۹۰° شرق، ۱۸۰° جنوب، ۲۷۰° غرب. باد غربی (۲۷۰°) از چپ به راست می‌وزد. قطب‌نمای بالای تصویر همین جهت را نشان می‌دهد.</p>
+<p><b>در مدل:</b> بردار سرعت <code>u = −U·sinθ</code> و <code>v = U·cosθ</code> (محور y رو به پایین). مرزی که باد از آن وارد می‌شود سرعت ثابت دارد و مرزهای دیگر باز (فشار صفر) هستند، پس باد مایل از دو ضلع وارد می‌شود.</p>
+<p>نمای رو به باد فشار مثبت و پشت به باد مکش می‌گیرد: <code>ΔP = C<sub>p</sub>·½ρU²</code>.</p>`},
+spd:{t:'سرعت باد',b:`<p>سرعت متوسط باد بر حسب m/s. در نمای پلان یکنواخت است و در نمای مقطع، سرعت در ارتفاع ۱۰ متر از زمین است. ۳ m/s نسیم سبک و ۸ m/s باد نسبتاً شدید (بوفورت ۵) است.</p>
+<p><b>فشار دینامیکی:</b> <code>q = ½ρU²</code> با ρ≈۱٫۲ kg/m³؛ برای ۳ m/s حدود ۵٫۴ Pa.</p>
+<p><b>تهویهٔ ناشی از باد:</b> <code>Q = C<sub>d</sub>·A·U·√ΔC<sub>p</sub></code> با C<sub>d</sub>≈۰٫۶۵؛ دبی با سرعت باد و مساحت بازشو متناسب است.</p>
+<p>سرعتی که نوار پایین نشان می‌دهد سرعت هوا در داخل ساختمان است و معمولاً بسیار کمتر از باد بیرون است.</p>`},
+gust:{t:'تلاطم باد (شدت اغتشاش)',b:`<p>باد واقعی ثابت نیست و دائم در حال نوسان است. شدت اغتشاش <code>I = σ<sub>U</sub>/Ū</code> در زمین باز حدود ۱۰٪ و در شهر ۲۰ تا ۳۰٪ است. در مدل، سرعت ورودی با مجموع سه نوسان با دوره‌های حدود ۷، ۲٫۷ و ۱٫۲ ثانیه تغییر می‌کند: <code>U(t)=Ū·[1+I·f(t)]</code>.</p>
+<p>این نوسان جهت باد را تغییر نمی‌دهد. با صفر کردن آن باد کاملاً یکنواخت می‌شود.</p>`},
+tout:{t:'دمای هوای بیرون',b:`<p>دمای هوای ورودی از مرزها و دمای مرجع T<sub>∞</sub> شناوری. تغییر آن بلافاصله روی هوای ورودی اثر می‌گذارد.</p>
+<p><b>اثر دودکش:</b> اختلاف دما چگالی را عوض می‌کند و تهویهٔ طبیعی می‌سازد: <code>Q = C<sub>d</sub>·A·√(2gh·ΔT/T)</code>.</p>
+<p><b>بار حرارتی تهویه:</b> <code>Φ = ρ·c<sub>p</sub>·Q·ΔT</code> با ρc<sub>p</sub>≈۱۲۰۰ J/(m³·K).</p>`},
+tin:{t:'دمای اولیهٔ داخل',b:`<p>دمای اولیهٔ هوای اتاق‌های بسته؛ یعنی فضاهایی که حتی با بستن شکاف‌هایی تا حدود ۳ متر از بیرون جدا می‌مانند. با «ریست دما» دوباره اعمال می‌شود.</p>
+<p><b>ثابت زمانی تعویض هوا:</b> <code>τ = V/Q = 1/ACH</code> با <code>ACH = 3600·Q/V</code>. با ACH=۵ مقدار τ حدود ۱۲ دقیقه است.</p>
+<p>اگر شکلی کاملاً بسته نباشد، فضای داخل تعریف نمی‌شود و آمار داخل «–» می‌ماند.</p>`},
+tsrc:{t:'دمای منبع گرما',b:`<p>دمای سطح ثابت منبع (مثل رادیاتور یا بخاری). گرما از سطح به هوای مجاور می‌رسد و با جابه‌جایی و پخش منتقل می‌شود. در نمای مقطع هوای گرم بالا می‌رود (شناوری).</p>
+<p>شار حرارتی نیوتنی: <code>q = h·A·(T<sub>s</sub> − T<sub>air</sub>)</code> که h برای جابه‌جایی طبیعی حدود ۳ تا ۸ W/m²K است.</p>`},
+kw:{t:'ضریب انتقال حرارت دیوار (U)',b:`<p>همان U واقعی بر حسب W/m²K است. گرما بین هوای دو سوی هر دیوار مبادله می‌شود: <code>q = U·(T<sub>B</sub> − T<sub>A</sub>)</code> و <code>U = 1/(R<sub>si</sub> + ΣL/λ + R<sub>se</sub>)</code>. در هر گام دمای هوای مجاور به اندازهٔ <code>Δt·U/(ρc<sub>p</sub>·Δx)</code> تغییر می‌کند.</p>
+<p>مقادیر معمول: آجر بدون عایق ۱٫۵ تا ۲، دیوار عایق‌دار ۰٫۲ تا ۰٫۴، شیشهٔ دوجداره حدود ۲٫۸ و شیشهٔ تک‌جداره حدود ۵٫۸.</p>
+<p class="note">جرم حرارتی دیوار مدل نشده، پس اثر تأخیر و ذخیرهٔ گرمای واقعی دیوار را ندارد.</p>`},
+bu:{t:'شناوری گرمایی',b:`<p>ضریب مقیاس نیروی شناوری در تقریب بوسینسک: <code>a = g·β·(T − T<sub>∞</sub>)</code> با <code>β ≈ 1/T<sub>K</sub></code>. مقدار ۱ یعنی فیزیکی. فقط در نمای مقطع فعال است.</p>
+<p><b>عدد ریچاردسون:</b> <code>Ri = gβΔT·L/U²</code>. اگر Ri کوچک‌تر از ۰٫۱ باشد باد غالب است و اگر از ۱۰ بزرگ‌تر باشد شناوری غالب است.</p>
+<p>تقریب بوسینسک برای ΔT/T کوچک (حدود ΔT کمتر از ۳۰ K) دقیق است.</p>`},
+br:{t:'اندازهٔ قلم',b:`<p>قطر قلم برحسب سلول شبکه و معادل آن به سانتی‌متر. دیوارها در لایه‌ای با ۴×۴ زیرسلول در هر سلول ذخیره و با لبهٔ نرم رسم می‌شوند، پس منحنی و فرم‌های آزاد صاف دیده می‌شوند.</p>
+<p>حل‌گر هر سلولی را که حداقل ۴۰٪ آن دیوار باشد جامد می‌گیرد. کوچک‌ترین قلم یک سلول است (حدود ۱۵ تا ۲۰ سانتی‌متر) و همیشه دیواری بدون نشت می‌سازد.</p>`},
 tools:{t:'ابزار و کنترل',b:`<ul>
-<li><b>دیوار:</b> سلول‌های جامد با سرعت صفر؛ هوا از آن عبور نمی‌کند ولی گرما رسانش می‌شود.</li>
-<li><b>پاک‌کن / بازشو:</b> دیوار یا منبع گرما را پاک می‌کند؛ از آن برای ساختن در و پنجره استفاده کنید.</li>
-<li><b>منبع گرما:</b> سلول‌هایی با دمای ثابت ۶۰ °C (مثل بخاری). گرما با جابه‌جایی و پخش به محیط منتقل می‌شود.</li>
-<li><b>پلان نمونه:</b> ساختمان نمونه با دو بازشو، دیوار میانی و منبع گرما.</li>
-<li><b>ریست دما:</b> دمای داخل و بیرون و سرعت‌ها را به حالت اولیه برمی‌گرداند و دیوارها را حفظ می‌کند.</li>
-<li><b>پاک‌کردن:</b> همهٔ دیوارها و منابع گرما را حذف می‌کند.</li>
-<li><b>توقف / ادامه:</b> شبیه‌سازی را متوقف یا ادامه می‌دهد؛ می‌توانید در حالت توقف نیز طراحی کنید.</li>
+<li><b>قلم دیوار:</b> دیوار با هر شکل دلخواه؛ هوا از آن عبور نمی‌کند.</li>
+<li><b>پاک‌کن:</b> دیوار یا منبع را پاک می‌کند؛ برای ساخت در و پنجره.</li>
+<li><b>گرما:</b> منبع گرمای ثابت با دمای تنظیم‌شده.</li>
+<li><b>سنجش:</b> با لمس یا حرکت ماوس، دمای دقیق، سرعت و جهت جریان همان نقطه را در نوار پایین می‌دهد.</li>
+<li><b>پلان نمونه:</b> ساختمان با دو بازشو، دیوار میانی، منبع گرما و ستون گرد.</li>
+<li><b>ریست دما:</b> دمای اتاق‌ها و بیرون و سرعت‌ها را به حالت اولیه برمی‌گرداند و دیوارها را حفظ می‌کند.</li>
+<li><b>پاک‌کردن:</b> همهٔ دیوارها و منابع را حذف می‌کند.</li>
 </ul>`},
-legend:{t:'راهنمای رنگ و خطوط جریان',b:`<p><b>رنگ:</b> دمای هوا از آبی (سرد) تا قرمز (گرم). بازهٔ رنگ خودکار از <code>min(T<sub>in</sub>,T<sub>out</sub>)−1</code> تا <code>max(T<sub>in</sub>,T<sub>out</sub>)+1</code> است و با وجود منبع گرما ۱۰ درجه بالاتر می‌رود.</p>
-<p><b>خطوط سفید:</b> رد ذرات در میدان سرعت (مسیر ذره)؛ هرچه خط بلندتر باشد سرعت محلی بیشتر است. دور موانع جریان جدا می‌شود و در بازشوها شتاب می‌گیرد (اثر ونتوری).</p>
-<p><b>خاکستری تیره:</b> دیوارها.</p>`},
-sT:{t:'میانگین دمای داخل',b:`<p>میانگین دمای سلول‌های هوا داخل کوچک‌ترین مستطیل شامل همهٔ دیوارها: <code>T̄ = (1/n)·ΣT<sub>i</sub></code>.</p>
-<p>طبق ISO 7730 (رده B)، دمای عملکردی مطلوب حدود ۲۰ تا ۲۴ °C در زمستان و ۲۳ تا ۲۶ °C در تابستان است. دمای هوا فقط یکی از عوامل آسایش است؛ دمای تابشی، رطوبت، سرعت هوا، لباس و فعالیت در مدل PMV/PPD نقش دارند.</p>`},
-sV:{t:'میانگین سرعت داخل',b:`<p>میانگین اندازهٔ سرعت هوا در همان ناحیه: <code>|u| = √(u² + v²)</code>.</p>
-<p>سرعت بیش از حدود ۰٫۲ m/s ممکن است احساس کوران ایجاد کند؛ در هوای گرم، سرعت ۰٫۲ تا ۰٫۸ m/s می‌تواند اثر خنک‌کنندگی داشته باشد (ASHRAE 55).</p>`},
-Ri:{t:'عدد ریچاردسون (Ri)',b:`<p><code>Ri = g·β·ΔT·L / U²</code></p>
-<p>نسبت نیروی شناوری به نیروی لختی (باد). g شتاب گرانش، β≈1/T<sub>K</sub> ضریب انبساط، ΔT اختلاف میانگین دمای داخل با بیرون، L عرض ساختمان و U سرعت باد است.</p>
-<ul><li>Ri&lt;۰٫۱: جابه‌جایی اجباری (باد) غالب است.</li><li>۰٫۱ تا ۱۰: جریان ترکیبی.</li><li>Ri&gt;۱۰: شناوری غالب است (اثر دودکش).</li></ul>`},
-Re:{t:'عدد رینولدز (Re)',b:`<p><code>Re = U·L / ν</code> با ν≈۱٫۵×۱۰⁻⁵ m²/s برای هوا و L عرض ساختمان.</p>
-<p>نسبت نیروی لختی به نیروی لزجت. در مقیاس ساختمان Re حدود ۱۰⁵ تا ۱۰⁷ است و جریان آشفته است. مدل حاضر برای ساده‌سازی لزجت و آشفتگی را مستقیم حل نمی‌کند و فقط میرایی عددی دارد؛ پس جزئیات گرداب‌ها کیفی است.</p>`},
-formulas:{t:'فرمول‌های به‌کاررفته',b:`<p><b>پیوستگی (تراکم‌ناپذیر):</b> <code>∇·u = 0</code> — با حل معادلهٔ پواسون فشار اعمال می‌شود.</p>
-<p><b>ناویر–استوکس با تقریب بوسینسک:</b> <code>∂u/∂t + (u·∇)u = −∇p/ρ + ν∇²u + gβ(T−T∞)</code></p>
-<p><b>انرژی:</b> <code>∂T/∂t + u·∇T = α∇²T + q/(ρc<sub>p</sub>)</code></p>
-<p><b>ضریب انبساط:</b> <code>β ≈ 1/T<sub>K</sub></code></p>
+legend:{t:'راهنمای رنگ و خطوط جریان',b:`<p><b>رنگ:</b> دمای هوا از آبی (سرد) تا قرمز (گرم)؛ بازه از <code>min(T<sub>in</sub>,T<sub>out</sub>)−1</code> تا <code>max(T<sub>in</sub>,T<sub>out</sub>)+1</code> است و با وجود منبع گرما بالاتر می‌رود. مقدار دقیق هر نقطه را با ابزار سنجش بخوانید.</p>
+<p><b>خطوط سفید:</b> رد ذرات رها در جریان، با سرعت واقعی هوا؛ بلندی هر خط به سرعت محلی بستگی دارد.</p>
+<p><b>تیره:</b> دیوار و زمین.</p>`},
+sT:{t:'میانگین دمای داخل',b:`<p>میانگین دمای هوا در اتاق‌های بسته: <code>T̄ = (1/n)·ΣT<sub>i</sub></code>.</p>
+<p>طبق ISO 7730 دمای عملکردی مطلوب حدود ۲۰ تا ۲۴ °C در زمستان و ۲۳ تا ۲۶ °C در تابستان است. دمای هوا فقط یکی از عوامل آسایش است؛ دمای تابشی، رطوبت، سرعت هوا، لباس و فعالیت در مدل PMV/PPD نقش دارند.</p>`},
+sV:{t:'میانگین سرعت داخل',b:`<p>میانگین اندازهٔ سرعت هوا در اتاق‌های بسته: <code>|u| = √(u² + v²)</code>.</p>
+<p>سرعت بیش از حدود ۰٫۲ m/s ممکن است احساس کوران بدهد. در هوای گرم، ۰٫۲ تا ۰٫۸ m/s اثر خنک‌کننده دارد (ASHRAE 55).</p>`},
+Ri:{t:'عدد ریچاردسون (Ri)',b:`<p><code>Ri = g·β·ΔT·L / U²</code>: نسبت نیروی شناوری به نیروی لختی باد. L عرض اتاق بسته و ΔT اختلاف میانگین دمای داخل با بیرون است.</p>
+<ul><li>کمتر از ۰٫۱: باد غالب است.</li><li>۰٫۱ تا ۱۰: جریان ترکیبی.</li><li>بیشتر از ۱۰: شناوری غالب است.</li></ul>`},
+Re:{t:'عدد رینولدز (Re)',b:`<p><code>Re = U·L / ν</code> با ν≈۱٫۵×۱۰⁻⁵ m²/s. در مقیاس ساختمان Re حدود ۱۰⁵ تا ۱۰⁷ و جریان کاملاً آشفته است. مدل، آشفتگی را با لزجت گردابی ثابت ν<sub>e</sub> = ۰٫۰۴ m²/s جایگزین می‌کند؛ پس جزئیات گرداب‌ها کیفی است.</p>`},
+clk:{t:'ساعت شبیه‌سازی',b:`<p>زمان فیزیکی گذشته از آغاز یا آخرین ریست، به‌صورت دقیقه:ثانیه. عدد کنار آن نسبت زمان شبیه‌سازی به زمان واقعی است. ×۱ یعنی برابر با واقعیت.</p>`},
+formulas:{t:'فرمول‌های به‌کاررفته',b:`<p><b>پیوستگی:</b> <code>∇·u = 0</code> با حل معادلهٔ پواسون فشار روی شبکهٔ MAC.</p>
+<p><b>ناویر–استوکس با بوسینسک:</b> <code>∂u/∂t + (u·∇)u = −∇p/ρ + ν<sub>e</sub>∇²u + gβ(T−T∞)</code></p>
+<p><b>انرژی:</b> <code>∂T/∂t + u·∇T = κ∇²T</code> با <code>κ = ν<sub>e</sub>/Pr<sub>t</sub></code> و Pr<sub>t</sub>=۰٫۹</p>
 <p><b>پروفیل توانی باد:</b> <code>U(z)=U<sub>ref</sub>(z/z<sub>ref</sub>)<sup>α</sup></code></p>
 <p><b>فشار باد روی نما:</b> <code>ΔP = C<sub>p</sub>·½ρU²</code></p>
-<p><b>تهویهٔ ناشی از باد:</b> <code>Q = C<sub>d</sub>·A·U·√ΔC<sub>p</sub></code></p>
-<p><b>اثر دودکش:</b> <code>Q = C<sub>d</sub>·A·√(2gh·ΔT/T)</code></p>
-<p><b>بار حرارتی تهویه:</b> <code>Φ = ρ·c<sub>p</sub>·Q·ΔT</code> و <code>ACH = 3600·Q/V</code></p>
-<p><b>رسانش دیوار:</b> <code>q = U·A·ΔT</code> و <code>U = 1/(R<sub>si</sub>+ΣL/λ+R<sub>se</sub>)</code></p>
+<p><b>رسانش دیوار:</b> <code>q = U·ΔT</code></p>
 <p><b>اعداد بی‌بعد:</b> <code>Re = UL/ν</code> و <code>Ri = gβΔT·L/U²</code></p>
-<p><b>آسایش:</b> مدل PMV/PPD (ISO 7730) و ASHRAE 55.</p>`},
-model:{t:'دربارهٔ مدل و محدودیت‌ها',b:`<p><b>شبکه:</b> حدود ۲۲ هزار سلول مربعی که نسبت ابعاد آن با صفحه یکی است. گام زمانی ثابت ۰٫۰۲ ثانیه و ضلع کوتاه‌تر ۲۰ متر.</p>
-<p><b>روش:</b> فشار با ۳۰ تکرار SOR حل می‌شود؛ سرعت و دما با MacCormack نیم‌لاگرانژی منتقل می‌شوند و محدودکننده از نوسان عددی جلوگیری می‌کند. در دیوارها سرعت صفر و در مرزهای ورودی سرعت و دمای باد تحمیل می‌شود؛ مرزهای خروجی گرادیان صفر دارند.</p>
+<p><b>شرط پایداری:</b> <code>CFL = U·Δt/Δx ≤ 1</code></p>`},
+model:{t:'دربارهٔ مدل و محدودیت‌ها',b:`<p><b>روش عددی:</b> شبکهٔ شطرنجی MAC با حدود ۲۰ هزار سلول؛ انتقال سرعت و دما با MacCormack نیم‌لاگرانژی و محدودکنندهٔ کمینه/بیشینه؛ فشار با ۴۰ تکرار SOR قرمز–سیاه. سرعت وجه‌های مجاور دیوار دقیقاً صفر است، پس هوا و گرما از دیوار نازک نشت نمی‌کنند.</p>
+<p><b>مرزها:</b> ورودی با سرعت ثابت، خروجی و مرزهای موازی باد باز (فشار صفر). دیوارها چسبنده‌اند.</p>
 <p><b>محدودیت‌ها:</b></p>
 <ul>
-<li>دوبعدی است: اثر سقف، کف، ارتفاع و جریان عمودی لحاظ نمی‌شود.</li>
-<li>مدل آشفتگی (k‑ε) ندارد؛ لایهٔ مرزی و جدایش جریان فقط تقریبی‌اند.</li>
-<li>تابش، رطوبت، جرم حرارتی ساختمان و تغییر باد با ارتفاع مدل نشده‌اند.</li>
-<li>دیوارها نازک و تک‌لایه‌اند.</li>
-</ul>
-<p>نتایج را برای درک کیفی الگوی جریان و دما به کار ببرید و برای طراحی نهایی از CFD سه‌بعدی و استانداردها استفاده کنید.</p>`}
+<li>دوبعدی است: سقف، کف و جریان عمودی در نمای پلان لحاظ نمی‌شود.</li>
+<li>آشفتگی k‑ε ندارد و لزجت گردابی ثابت است.</li>
+<li>تابش، رطوبت و جرم حرارتی دیوار مدل نشده‌اند.</li>
+<li>شکل دیوار در حل‌گر روی شبکهٔ سلولی (حدود ۱۵ تا ۲۰ cm) پله‌ای است، هرچند رسم آن نرم دیده می‌شود.</li>
+</ul>`}
 };
 const modal=$('modal'),mt=$('mTitle'),mb=$('mBody');let opener=null;
 function openInfo(key,from){const d=INFO[key];if(!d)return;mt.textContent=d.t;mb.innerHTML=d.b;modal.hidden=false;opener=from||null;mb.scrollTop=0;$('mClose').focus()}
@@ -481,20 +913,27 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.hidden)closeInfo()});
 
 /* ---------- fit to device ---------- */
+function rebuild(w,h){
+  const of=fine,oh=fineH,oW=FW,oH=FH;
+  alloc(w,h);
+  if(!of){samplePlan();return}
+  for(let y=0;y<FH;y++){const sy=Math.min(oH-1,(y*oH/FH)|0);for(let x=0;x<FW;x++){const k=sy*oW+Math.min(oW-1,(x*oW/FW)|0);fine[y*FW+x]=of[k];fineH[y*FW+x]=oh[k]}}
+  fineDirty=geomDirty=true;syncSolids();resetT();
+}
 function fit(){
   const r=stage.getBoundingClientRect(),cw=r.width,ch=r.height;
   if(cw<40||ch<40)return;
   const a=cw/ch;let h=Math.round(Math.sqrt(CELLS/a)),w=Math.round(h*a);
-  if(h>150){h=150;w=Math.round(h*a)}
-  if(w>260){w=260;h=Math.round(w/a)}
-  if(h<48){h=48;w=Math.round(h*a)}
-  if(w<48){w=48;h=Math.round(w/a)}
-  let dpr=Math.min(window.devicePixelRatio||1,2),pw=cw*dpr,ph=ch*dpr;
-  const mx=3.2e6;if(pw*ph>mx){const f=Math.sqrt(mx/(pw*ph));pw*=f;ph*=f;dpr*=f}
-  pw=Math.round(pw);ph=Math.round(ph);
+  if(h>140){h=140;w=Math.round(h*a)}
+  if(w>240){w=240;h=Math.round(w/a)}
+  if(h<56){h=56;w=Math.round(h*a)}
+  if(w<56){w=56;h=Math.round(w/a)}
+  let dpr=Math.min(window.devicePixelRatio||1,2),pw=cw*dpr,phh=ch*dpr;
+  const mx=3.2e6;if(pw*phh>mx){const f=Math.sqrt(mx/(pw*phh));pw*=f;phh*=f;dpr*=f}
+  pw=Math.round(pw);phh=Math.round(phh);
   if(w!==W||h!==H)rebuild(w,h);
-  if(cv.width!==pw||cv.height!==ph){cv.width=tr.width=pw;cv.height=tr.height=ph}
-  PR=dpr;CX=pw/W;CY=ph/H;dirty=true;ui();
+  if(cv.width!==pw||cv.height!==phh){cv.width=tr.width=ov.width=pw;cv.height=tr.height=ov.height=phh}
+  PR=dpr;CX=pw/W;CY=phh/H;fineDirty=true;ui();
 }
 let rt=0;
 function schedFit(){clearTimeout(rt);rt=setTimeout(fit,120)}
@@ -503,21 +942,34 @@ window.addEventListener('resize',schedFit);
 window.addEventListener('orientationchange',schedFit);
 
 /* ---------- main loop ---------- */
-let steps=2,ema=8,fr=0;
-function loop(){
+let lastNow=0,fr=0,iters=40;
+function frame(now){
+  requestAnimationFrame(frame);
+  const dtReal=Math.min(Math.max((now-lastNow)/1000,0.001),0.05);lastNow=now;
+  if(!W)return;
   const t0=performance.now();
-  if(W){
-    if(!paused)for(let s=0;s<steps;s++)step();
-    draw();particles();
-    if(++fr%12===0)stats();
+  syncSolids();if(insideDirty&&!drawing)refreshInside();
+  let adv=0;
+  if(!paused){
+    const target=dtReal*S.scale;
+    const umax=Math.max(vmax,S.spd*(1+S.gust/100)*1.1,0.5),cfl=S.scale>1?1.5:1;
+    const dtmax=Math.min(cfl*DX/umax,0.25);
+    let n=Math.max(1,Math.ceil(target/dtmax));if(n>maxSub)n=maxSub;
+    const dt=Math.min(target/n,dtmax);
+    for(let s=0;s<n;s++)stepSim(dt,iters);
+    adv=dt*n;ratio=ratio*0.9+0.1*(adv/dtReal);
   }
-  ema=ema*0.9+(performance.now()-t0)*0.1;
-  if(ema>20&&steps>1)steps=1;else if(ema<7&&steps<2)steps=2;
-  requestAnimationFrame(loop);
+  draw();particles(adv);compass();
+  if(++fr%12===0)stats();
+  const c=performance.now()-t0;cost=cost*0.9+c*0.1;
+  if(cost>24){if(iters>20)iters-=2;else if(maxSub>1)maxSub--}else if(cost<11){if(iters<40)iters+=1;else if(maxSub<4)maxSub++}
 }
 fit();
 if(!W){requestAnimationFrame(function w(){fit();if(!W)requestAnimationFrame(w)})}
-ui();loop();
+ui();requestAnimationFrame(frame);
+window.__sim={S,get W(){return W},get H(){return H},get DX(){return DX},stepSim,project,maxDiv,resetT,samplePlan,syncSolids,stats,setRunning(v){running=v;if(v)paused=false},
+  get Lw(){return Lw},get simT(){return simT},get T(){return T},get Uf(){return Uf},get Vf(){return Vf},get sd(){return sd},get inside(){return inside},get src(){return src},C,get vmax(){return vmax},get fine(){return fine},
+  setMode,dirty(){geomDirty=true;fineDirty=true},get nPairs(){return nPairs}};
 })();
 </script>
 </body>
